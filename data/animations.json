@@ -1,0 +1,53 @@
+{
+ "chicken": {
+  "texture": "chicken_atlas.png",
+  "frame": [
+   128,
+   128
+  ],
+  "columns": 6,
+  "pixel_size": 0.00382,
+  "anchor": [
+   0.5,
+   0.9375
+  ],
+  "clips": {
+   "idle_down": {
+    "start": 0,
+    "frames": 4,
+    "fps": 6,
+    "loop": true
+   },
+   "eat_down": {
+    "start": 6,
+    "frames": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "produce_down": {
+    "start": 12,
+    "frames": 2,
+    "fps": 8,
+    "loop": false
+   },
+   "idle_up": {
+    "start": 18,
+    "frames": 4,
+    "fps": 6,
+    "loop": true
+   },
+   "eat_up": {
+    "start": 24,
+    "frames": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "produce_up": {
+    "start": 30,
+    "frames": 2,
+    "fps": 8,
+    "loop": false
+   }
+  }
+ }
+}

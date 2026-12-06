@@ -1,0 +1,97 @@
+{
+ "molokhia": {
+  "name_ar": "ملوخية",
+  "grow_seconds": 180,
+  "seed_cost": 3,
+  "yield": 2,
+  "sell_price": 4,
+  "xp": 1,
+  "unlock_level": 1,
+  "textures": [
+   "s_f_molokhia_1.png",
+   "s_f_molokhia_2.png",
+   "s_f_molokhia_3.png"
+  ],
+  "ww": 2.83,
+  "anchor": [
+   0.5,
+   0.5
+  ]
+ },
+ "corn": {
+  "name_ar": "ذرة",
+  "grow_seconds": 900,
+  "seed_cost": 10,
+  "yield": 3,
+  "sell_price": 7,
+  "xp": 2,
+  "unlock_level": 1,
+  "textures": [
+   "s_f_corn_1.png",
+   "s_f_corn_2.png",
+   "s_f_corn_3.png"
+  ],
+  "ww": 2.83,
+  "anchor": [
+   0.5,
+   0.5
+  ]
+ },
+ "okra": {
+  "name_ar": "بامية",
+  "grow_seconds": 1800,
+  "seed_cost": 18,
+  "yield": 3,
+  "sell_price": 13,
+  "xp": 3,
+  "unlock_level": 3,
+  "textures": [
+   "s_f_okra_1.png",
+   "s_f_okra_2.png",
+   "s_f_okra_3.png"
+  ],
+  "ww": 2.83,
+  "anchor": [
+   0.5,
+   0.5
+  ]
+ },
+ "peanut": {
+  "name_ar": "فول سوداني",
+  "grow_seconds": 3600,
+  "seed_cost": 35,
+  "yield": 4,
+  "sell_price": 18,
+  "xp": 5,
+  "unlock_level": 5,
+  "textures": [
+   "s_f_peanut_1.png",
+   "s_f_peanut_2.png",
+   "s_f_peanut_3.png"
+  ],
+  "ww": 2.83,
+  "anchor": [
+   0.5,
+   0.5
+  ]
+ },
+ "cane": {
+  "name_ar": "قصب",
+  "grow_seconds": 14400,
+  "seed_cost": 120,
+  "yield": 5,
+  "sell_price": 50,
+  "xp": 12,
+  "unlock_level": 8,
+  "textures": [
+   "s_f_cane_1.png",
+   "s_f_cane_2.png",
+   "s_f_cane_3.png"
+  ],
+  "ww": 2.83,
+  "anchor": [
+   0.5,
+   0.5
+  ]
+ }
+}

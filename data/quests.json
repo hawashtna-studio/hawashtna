@@ -1,0 +1,16 @@
+{
+  "quests": [
+    {"id":"q01","text_ar":"ازرع ملوخية في حقل","event":"plant","arg":"molokhia","count":1,"coins":10,"xp":3},
+    {"id":"q02","text_ar":"احصد أول محصول (اضغط على الحقل لما يكبر)","event":"harvest","arg":"","count":1,"coins":15,"xp":5},
+    {"id":"q03","text_ar":"سلّم أول طلب من الطلبات","event":"order","arg":"","count":1,"coins":30,"xp":10},
+    {"id":"q04","text_ar":"اشتري حقل جديد من المتجر","event":"place","arg":"field","count":1,"coins":20,"xp":5},
+    {"id":"q05","text_ar":"ازرع 3 مرات","event":"plant","arg":"","count":3,"coins":30,"xp":8},
+    {"id":"q06","text_ar":"بيع شيء من المخزن","event":"sell","arg":"","count":1,"coins":20,"xp":5},
+    {"id":"q07","text_ar":"وصّل لمستوى 2","event":"level","arg":"","count":2,"coins":50,"xp":0},
+    {"id":"q08","text_ar":"ابنِ حظيرة","event":"place","arg":"pen","count":1,"coins":50,"xp":10},
+    {"id":"q09","text_ar":"اشتري فراخ","event":"place","arg":"chicken","count":1,"coins":40,"xp":10},
+    {"id":"q10","text_ar":"أطعم الفراخ (اضغط عليها وعندك ذرة)","event":"feed","arg":"","count":1,"coins":30,"xp":8},
+    {"id":"q11","text_ar":"اجمع البيض لما يجهز","event":"collect","arg":"","count":1,"coins":40,"xp":10},
+    {"id":"q12","text_ar":"وسّع أرضك","event":"expand","arg":"","count":1,"coins":100,"xp":20}
+  ]
+}

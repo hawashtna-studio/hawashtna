@@ -1,0 +1,10 @@
+{
+  "sfx": {
+    "ui_click": "sfx/ui_click.ogg", "place": "sfx/place.ogg", "remove": "sfx/remove.ogg",
+    "plant": "sfx/plant.ogg", "harvest": "sfx/harvest.ogg", "coin": "sfx/coin.ogg",
+    "feed": "sfx/feed.ogg", "collect": "sfx/collect.ogg", "order_done": "sfx/order_done.ogg",
+    "level_up": "sfx/level_up.ogg", "quest": "sfx/quest.ogg", "expand": "sfx/expand.ogg",
+    "error": "sfx/error.ogg", "ready": "sfx/ready.ogg"
+  },
+  "music": { "main": "music/main.ogg" }
+}

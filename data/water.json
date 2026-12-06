@@ -1,0 +1,7 @@
+{
+  "jar_capacity": 10,
+  "well_capacity": 10,
+  "well_regen_seconds": 15,
+  "start_jar": 10,
+  "start_well": 10
+}

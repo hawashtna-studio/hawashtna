@@ -1,0 +1,596 @@
+{
+ "house": {
+  "name_ar": "بيت",
+  "category": "building",
+  "texture": "s_house.png",
+  "ww": 4.4,
+  "anchor": [
+   0.5,
+   0.78
+  ],
+  "size": [
+   3,
+   2
+  ],
+  "shadow": true,
+  "price": 500,
+  "unlock_level": 3,
+  "shop": true
+ },
+ "wall": {
+  "name_ar": "سور",
+  "category": "decor",
+  "texture": "s_wall.png",
+  "ww": 2.4,
+  "anchor": [
+   0.5,
+   0.75
+  ],
+  "size": [
+   2,
+   2
+  ],
+  "shadow": true,
+  "price": 20,
+  "unlock_level": 1,
+  "shop": true
+ },
+ "raakooba": {
+  "name_ar": "راكوبة",
+  "category": "building",
+  "texture": "s_raakooba.png",
+  "ww": 3.0,
+  "anchor": [
+   0.5,
+   0.7
+  ],
+  "size": [
+   2,
+   2
+  ],
+  "shadow": true,
+  "price": 150,
+  "unlock_level": 2,
+  "shop": true
+ },
+ "qashlaq": {
+  "name_ar": "قشلاق",
+  "category": "building",
+  "texture": "s_qashlaq.png",
+  "ww": 2.2,
+  "anchor": [
+   0.5,
+   0.86
+  ],
+  "size": [
+   2,
+   2
+  ],
+  "shadow": true,
+  "price": 120,
+  "unlock_level": 2,
+  "shop": true
+ },
+ "palm": {
+  "name_ar": "نخلة",
+  "category": "decor",
+  "texture": "s_palm.png",
+  "ww": 3.0,
+  "anchor": [
+   0.5,
+   0.97
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": true,
+  "price": 30,
+  "unlock_level": 1,
+  "shop": true
+ },
+ "pen": {
+  "name_ar": "حظيرة",
+  "category": "pen",
+  "texture": "s_pen.png",
+  "ww": 3.7,
+  "anchor": [
+   0.5,
+   0.66
+  ],
+  "size": [
+   3,
+   3
+  ],
+  "shadow": true,
+  "price": 150,
+  "unlock_level": 2,
+  "shop": true,
+  "capacity": 4
+ },
+ "well": {
+  "name_ar": "بئر",
+  "category": "decor",
+  "texture": "s_well.png",
+  "ww": 1.3,
+  "anchor": [
+   0.5,
+   0.84
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": true,
+  "price": 80,
+  "unlock_level": 1,
+  "shop": true
+ },
+ "boat": {
+  "name_ar": "قارب",
+  "category": "decor",
+  "texture": "s_boat.png",
+  "ww": 1.5,
+  "anchor": [
+   0.5,
+   0.82
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": false,
+  "price": 200,
+  "unlock_level": 4,
+  "shop": true,
+  "terrain": "water"
+ },
+ "char": {
+  "name_ar": "شخصية 1",
+  "category": "npc",
+  "texture": "s_char.png",
+  "ww": 0.63,
+  "anchor": [
+   0.5,
+   0.97
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": true,
+  "price": 50,
+  "unlock_level": 1,
+  "shop": false
+ },
+ "char2": {
+  "name_ar": "شخصية 2",
+  "category": "npc",
+  "texture": "s_char2.png",
+  "ww": 0.48,
+  "anchor": [
+   0.5,
+   0.96
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": true,
+  "price": 50,
+  "unlock_level": 1,
+  "shop": false
+ },
+ "char3": {
+  "name_ar": "شخصية 3",
+  "category": "npc",
+  "texture": "s_char3.png",
+  "ww": 0.59,
+  "anchor": [
+   0.5,
+   0.96
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": true,
+  "price": 50,
+  "unlock_level": 1,
+  "shop": false
+ },
+ "char4": {
+  "name_ar": "شخصية 4",
+  "category": "npc",
+  "texture": "s_char4.png",
+  "ww": 0.56,
+  "anchor": [
+   0.5,
+   0.96
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": true,
+  "price": 50,
+  "unlock_level": 1,
+  "shop": false
+ },
+ "chicken": {
+  "name_ar": "فراخ",
+  "category": "animal",
+  "texture": "s_chicken.png",
+  "ww": 0.45,
+  "anchor": [
+   0.5,
+   0.93
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": true,
+  "price": 40,
+  "unlock_level": 2,
+  "shop": true,
+  "produce": {
+   "feed": {
+    "corn": 1
+   },
+   "product": "egg",
+   "seconds": 300,
+   "amount": 1,
+   "xp": 2
+  },
+  "anim": "chicken"
+ },
+ "duck": {
+  "name_ar": "بط",
+  "category": "animal",
+  "texture": "s_duck.png",
+  "ww": 0.28,
+  "anchor": [
+   0.5,
+   0.93
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": true,
+  "price": 40,
+  "unlock_level": 2,
+  "shop": true,
+  "produce": {
+   "feed": {
+    "corn": 1
+   },
+   "product": "duck_egg",
+   "seconds": 480,
+   "amount": 1,
+   "xp": 2
+  }
+ },
+ "goat": {
+  "name_ar": "ماعز",
+  "category": "animal",
+  "texture": "s_goat.png",
+  "ww": 0.52,
+  "anchor": [
+   0.5,
+   0.93
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": true,
+  "price": 120,
+  "unlock_level": 3,
+  "shop": true,
+  "produce": {
+   "feed": {
+    "molokhia": 2
+   },
+   "product": "milk",
+   "seconds": 900,
+   "amount": 1,
+   "xp": 4
+  }
+ },
+ "ox": {
+  "name_ar": "ثور",
+  "category": "animal",
+  "texture": "s_ox.png",
+  "ww": 1.11,
+  "anchor": [
+   0.5,
+   0.93
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": true,
+  "price": 300,
+  "unlock_level": 5,
+  "shop": true
+ },
+ "camel": {
+  "name_ar": "جمل",
+  "category": "animal",
+  "texture": "s_camel.png",
+  "ww": 1.44,
+  "anchor": [
+   0.5,
+   0.93
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": true,
+  "price": 500,
+  "unlock_level": 6,
+  "shop": true,
+  "produce": {
+   "feed": {
+    "okra": 2
+   },
+   "product": "camel_milk",
+   "seconds": 3600,
+   "amount": 1,
+   "xp": 10
+  }
+ },
+ "zeer": {
+  "name_ar": "زير",
+  "category": "decor",
+  "texture": "s_zeer.png",
+  "ww": 0.42,
+  "anchor": [
+   0.5,
+   0.93
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": true,
+  "price": 25,
+  "unlock_level": 1,
+  "shop": true
+ },
+ "tractor": {
+  "name_ar": "تراكتور",
+  "category": "building",
+  "texture": "s_tractor.png",
+  "ww": 1.62,
+  "anchor": [
+   0.5,
+   0.8
+  ],
+  "size": [
+   2,
+   2
+  ],
+  "shadow": true,
+  "price": 800,
+  "unlock_level": 6,
+  "shop": true
+ },
+ "saqiya": {
+  "name_ar": "ساقية",
+  "category": "building",
+  "texture": "s_saqiya.png",
+  "ww": 2.07,
+  "anchor": [
+   0.5,
+   0.66
+  ],
+  "size": [
+   3,
+   3
+  ],
+  "shadow": true,
+  "price": 400,
+  "unlock_level": 4,
+  "shop": true
+ },
+ "stall": {
+  "name_ar": "كشك بيع",
+  "category": "building",
+  "texture": "s_stall.png",
+  "ww": 1.63,
+  "anchor": [
+   0.5,
+   0.72
+  ],
+  "size": [
+   2,
+   2
+  ],
+  "shadow": true,
+  "price": 250,
+  "unlock_level": 3,
+  "shop": true
+ },
+ "field": {
+  "name_ar": "حقل",
+  "category": "field",
+  "texture": "s_f_field_empty.png",
+  "ww": 2.83,
+  "anchor": [
+   0.5,
+   0.494
+  ],
+  "size": [
+   2,
+   2
+  ],
+  "shadow": false,
+  "price": 40,
+  "unlock_level": 1,
+  "shop": true
+ },
+ "acacia": {
+  "name_ar": "سنط",
+  "category": "decor",
+  "texture": "acacia.png",
+  "ww": 4.43,
+  "anchor": [
+   0.5,
+   0.96
+  ],
+  "size": [
+   2,
+   2
+  ],
+  "shadow": true,
+  "price": 60,
+  "unlock_level": 2,
+  "shop": true
+ },
+ "sidr": {
+  "name_ar": "سدر",
+  "category": "decor",
+  "texture": "sidr.png",
+  "ww": 3.4,
+  "anchor": [
+   0.5,
+   0.96
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": true,
+  "price": 50,
+  "unlock_level": 1,
+  "shop": true
+ },
+ "eltayeb": {
+  "name_ar": "عم الطيب",
+  "category": "npc",
+  "texture": "customers/char_eltayeb.png",
+  "ww": 0.56,
+  "anchor": [
+   0.5,
+   0.97
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": true,
+  "price": 0,
+  "unlock_level": 1,
+  "shop": false
+ },
+ "abulqasim": {
+  "name_ar": "أبو القاسم",
+  "category": "npc",
+  "texture": "customers/char_abulqasim.png",
+  "ww": 0.63,
+  "anchor": [
+   0.5,
+   0.97
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": true,
+  "price": 0,
+  "unlock_level": 1,
+  "shop": false
+ },
+ "mill": {
+  "name_ar": "مطحنة",
+  "category": "building",
+  "texture": "s_mill.png",
+  "ww": 3.2,
+  "anchor": [
+   0.5,
+   0.7304
+  ],
+  "size": [
+   2,
+   2
+  ],
+  "shadow": true,
+  "price": 350,
+  "unlock_level": 1,
+  "shop": true,
+  "produce": {
+   "feed": {
+    "corn": 2
+   },
+   "product": "flour",
+   "seconds": 30,
+   "amount": 1,
+   "xp": 6,
+   "feed_label": "محتاج قمح",
+   "fed_text": "اتحط القمح",
+   "empty_text": "مفيش طحين"
+  }
+ },
+ "fence_wood": {
+  "name_ar": "سور خشب",
+  "category": "fence",
+  "texture": "s_e_fence_u.png",
+  "ww": 2.4,
+  "anchor": [
+   0.5,
+   0.686
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": false,
+  "price": 0,
+  "unlock_level": 1,
+  "shop": true,
+  "fence_kind": "fence"
+ },
+ "fence_mud": {
+  "name_ar": "سور طين",
+  "category": "fence",
+  "texture": "s_e_wall_u.png",
+  "ww": 1.768,
+  "anchor": [
+   0.5,
+   0.675
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": false,
+  "price": 250,
+  "unlock_level": 2,
+  "shop": true,
+  "fence_kind": "wall"
+ },
+ "fence_big": {
+  "name_ar": "السور الكبير",
+  "category": "fence",
+  "texture": "wall_body_z.png",
+  "ww": 2.4,
+  "anchor": [
+   0.5,
+   0.75
+  ],
+  "size": [
+   1,
+   1
+  ],
+  "shadow": false,
+  "price": 600,
+  "unlock_level": 4,
+  "shop": true,
+  "fence_kind": "wallz"
+ }
+}

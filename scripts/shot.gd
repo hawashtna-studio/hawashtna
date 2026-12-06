@@ -1,0 +1,117 @@
+extends "res://scripts/demo.gd"
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	var path := "/tmp/shot.png"
+	var cam := Vector3(10.0, 0.0, 9.0)
+	var size := 9.5
+	var show_hud := true
+	for i in range(args.size()):
+		if args[i] == "--shot" and i + 1 < args.size():
+			path = args[i + 1]
+		elif args[i] == "--cam" and i + 1 < args.size():
+			var p: PackedStringArray = args[i + 1].split(",")
+			cam = Vector3(float(p[0]), 0.0, float(p[1]))
+		elif args[i] == "--size" and i + 1 < args.size():
+			size = float(args[i + 1])
+		elif args[i] == "--nohud":
+			show_hud = false
+	if "--edges" in args:
+		var ks := World.edges.keys()
+		ks.sort()
+		for k in ks:
+			var e: Dictionary = World.edges[k]
+			print("E ", k, " ", int(e.x), int(e.z), int(e.gx), int(e.gz))
+		print("E unlocked=", World.unlocked, " count=", ks.size())
+		get_tree().quit()
+		return
+	await _wait(1.2)
+	main.hud.stats_on = false
+	if not show_hud:
+		main.hud.visible = false
+		if main.get("ui_root") != null:
+			main.ui_root.visible = false
+	main.iso_camera.target_pos = cam
+	main.iso_camera.target_size = size
+	await _wait(1.6)
+	if "--barn" in args:
+		GameState.add_item("corn", 4); GameState.add_item("molokhia", 3); GameState.add_item("okra", 2)
+		GameState.add_item("egg", 5); GameState.add_item("milk", 2); GameState.add_item("flour", 3)
+		GameState.set_reserved({"corn": 2})
+		main.hud.toggle_barn()
+		main.hud._barn_sel = {"molokhia": true, "egg": true}
+		main.hud._barn_refresh()
+		if "--crops" in args:
+			main.hud._barn_tab = "crops"; main.hud._barn_refresh()
+	if "--millnew" in args:
+		GameState.coins = 50000; GameState.level = 10
+		var spot = null
+		for st in 5:
+			World.expand()
+			await _wait(0.4)
+			spot = World.find_free_spot("mill")
+			print("MN step ", st + 1, " unlocked=", World.unlocked, " spot=", spot, " score=", World.last_spot_score)
+			if World.last_spot_score >= 2:
+				break
+		var mo = World.add_object("mill", spot)
+		GameState.add_item("corn", 2)
+		Livestock.feed(mo.id)
+		await _wait(1.0)
+		mo.state["started_at"] = Livestock.now() - 5.0
+		main.iso_camera.target_pos = Vector3(spot.x + 1.0, 0, spot.y + 1.2)
+		await _wait(1.0)
+	if "--mill" in args:
+		GameState.add_item("corn", 6)
+		for o in World.objects.values():
+			if o.type == "mill":
+				print("MILL feed=", Livestock.feed(o.id), " state=", o.state)
+		await _wait(1.0)
+		for o in World.objects.values():
+			if o.type == "mill":
+				o.state["started_at"] = Livestock.now() - 5.0
+		await _wait(0.5)
+		for k in main._smoke:
+			var sp = main._smoke[k]
+			print("SMOKE ", sp.visible)
+	if "--shop" in args:
+		main.hud.show_shop()
+		await _wait(0.4)
+	if "--fence" in args:
+		var fi := args.find("--fence")
+		if fi >= 0 and fi + 1 < args.size():
+			GameState.fence_kind = args[fi + 1]
+			main.refit_fence()
+			await _wait(0.6)
+	if "--dry" in args:
+		var i := 0
+		for o in World.objects.values():
+			if o.type == "field" and o.state.has("crop"):
+				o.state["crop"] = "molokhia"
+				o.state["grown"] = float(ItemDB.crop("molokhia").get("grow_seconds", 60)) * 0.4
+				o.state["wet"] = (i == 1) or ("--wet" in args)
+				o.state["last"] = Farm.now()
+				i += 1
+		Farm.jar = 7
+		Farm.well_stock = 4
+		Farm.well_last = Farm.now() - 6.0
+		await _wait(0.8)
+	if "--nofield" in args:
+		main.layers_hidden = {"fields": true}
+		main.apply_layers()
+		await _wait(0.5)
+	if "--layers" in args:
+		main.layers_hidden = {"trees": true, "fences": true}
+		main.apply_layers()
+		main.hud.toggle_hub()
+		main.hud.toggle_layers()
+	if "--hub" in args:
+		main.hud.toggle_hub()
+	if "--daily" in args:
+		var tk: Array = Quests.daily["tasks"]
+		tk[0]["progress"] = tk[0]["count"]
+		tk[1]["progress"] = tk[1]["count"]; tk[1]["claimed"] = true
+		tk[2]["progress"] = 1
+		main.hud.toggle_daily()
+	await _wait(0.8)
+	await _shot(path)
+	get_tree().quit()

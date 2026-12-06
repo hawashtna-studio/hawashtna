@@ -1,0 +1,32 @@
+{
+ "egg": {
+  "name_ar": "بيض",
+  "sell_price": 12,
+  "unlock_level": 2,
+  "producer": "chicken"
+ },
+ "duck_egg": {
+  "name_ar": "بيض بط",
+  "sell_price": 15,
+  "unlock_level": 2,
+  "producer": "duck"
+ },
+ "milk": {
+  "name_ar": "لبن",
+  "sell_price": 22,
+  "unlock_level": 3,
+  "producer": "goat"
+ },
+ "camel_milk": {
+  "name_ar": "لبن نوق",
+  "sell_price": 60,
+  "unlock_level": 6,
+  "producer": "camel"
+ },
+ "flour": {
+  "name_ar": "طحين",
+  "sell_price": 30,
+  "unlock_level": 1,
+  "producer": "mill"
+ }
+}

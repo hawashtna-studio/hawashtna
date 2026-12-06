@@ -1,0 +1,46 @@
+{
+ "char": {
+  "name_ar": "عم الطيب",
+  "min_level": 1,
+  "lines": [
+   "السلام عليكم! عاوز شوية خيرات الأرض.",
+   "الضيوف جايين الليلة، ساعدني يا زول."
+  ],
+  "portrait": "customers/char_eltayeb.png"
+ },
+ "char2": {
+  "name_ar": "الحاجة آمنة",
+  "min_level": 1,
+  "lines": [
+   "يا ولدي، الطبيخ محتاج شغل نضيف.",
+   "لو عندك حاجة طازجة، أنا ليها."
+  ],
+  "portrait": "customers/char_hagaamna.png"
+ },
+ "char3": {
+  "name_ar": "أبو القاسم",
+  "min_level": 2,
+  "lines": [
+   "السوق قايم والزبائن كتار!",
+   "جيب البضاعة والحساب جاهز."
+  ],
+  "portrait": "customers/char_abulqasim.png"
+ },
+ "char4": {
+  "name_ar": "سعاد",
+  "min_level": 2,
+  "lines": [
+   "عندنا عرس في الحي، محتاجة طلبية.",
+   "الله يبارك ليك في زرعك."
+  ]
+ },
+ "souad": {
+  "name_ar": "سعاد",
+  "min_level": 3,
+  "portrait": "customers/char_souad.png",
+  "lines": [
+   "عندك خضار طازة النهاردة؟",
+   "السوق عايز حاجة حلوة يا زول."
+  ]
+ }
+}
