@@ -10,6 +10,7 @@ signal expanded
 signal world_reset      # بعد تحميل/لعبة جديدة: الـviews تعيد البناء
 
 const PenRulesC := preload("res://rules/pen_rules.gd")
+const EconomyC := preload("res://core/economy.gd")
 
 const W := 20
 const H := 20
@@ -245,7 +246,7 @@ func expand() -> String:
 		return "الأرض كلها مفتوحة"
 	if GameState.level < int(n.get("level", 1)):
 		return "محتاج مستوى %d" % int(n.get("level", 1))
-	if not GameState.spend_coins(int(n.get("cost", 0))):
+	if not EconomyC.spend(int(n.get("cost", 0))):
 		return "العملات مش كفاية"
 	expansion_step += 1
 	unlocked = rect_for_step(expansion_step)

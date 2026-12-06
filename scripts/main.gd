@@ -20,6 +20,7 @@ const ArtDBC := preload("res://core/art_db.gd")
 const InteractionC := preload("res://input/interaction.gd")
 const PlacementC := preload("res://rules/placement.gd")
 const PenRulesC := preload("res://rules/pen_rules.gd")
+const EconomyC := preload("res://core/economy.gd")
 var ART: Dictionary = ArtDBC.load_table()
 
 const BUILD_MIN_X := 5
@@ -1495,11 +1496,11 @@ var placing := ""
 func _on_buy(id: String) -> void:
 	var it: Dictionary = ItemDB.def(id)
 	if it.has("fence_kind"):
-		var price := int(it.get("price", 0))
+		var price := EconomyC.price_of(id)
 		if String(it["fence_kind"]) == fence_kind:
 			_float_text(Vector3(10, 0, 10), "السور ده مفعّل", Color("#FFF1D0"))
 			return
-		if price > 0 and not GameState.spend_coins(price):
+		if price > 0 and not EconomyC.spend(price):
 			_float_text(Vector3(10, 0, 10), "العملات مش كفاية", Color("#FF9A8A"))
 			return
 		fence_kind = String(it["fence_kind"])
@@ -1511,9 +1512,9 @@ func _on_buy(id: String) -> void:
 	begin_place(id)
 
 func begin_place(type_id: String) -> void:
-	var price := int(ItemDB.def(type_id).get("price", 0))
+	var price := EconomyC.price_of(type_id)
 	var nm: String = ItemDB.def(type_id).get("name_ar", type_id)
-	if GameState.coins < price:
+	if not EconomyC.can_afford(price):
 		hud.caption.text = "مش كفاية عملات (%d محتاج)" % price
 		return
 	if ItemDB.size_of(type_id).x > 1 and (World.find_free_spot(type_id) == null or World.last_spot_score < 2):
@@ -1594,8 +1595,8 @@ func _tap_place(p: Vector2) -> void:
 	if not World.can_place(placing, org):
 		hud.caption.text = "المكان مش فاضي"
 		return
-	var price := int(ItemDB.def(placing).get("price", 0))
-	if not GameState.spend_coins(price):
+	var price := EconomyC.price_of(placing)
+	if not EconomyC.spend(price):
 		hud.caption.text = "مش كفاية عملات"
 		placing = ""
 		return

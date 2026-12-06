@@ -33,7 +33,7 @@ func _ready() -> void:
 	print("DBG quest_label=", main.hud.quest_label.text)
 	_say("٣) المهمة اتقدمت")
 	await _wait(2.0)
-	GameState.add_coins(400)
+	(load("res://core/economy.gd")).earn(400)
 	GameState.level = 2
 	GameState.coins_changed.emit()
 	await _wait(1.0)

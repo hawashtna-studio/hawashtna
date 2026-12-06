@@ -2,6 +2,7 @@ extends Node
 ## Autoload: Quests — مهام الـonboarding بالترتيب (data/quests.json). الجوائز تتسلّم تلقائي.
 signal changed
 signal quest_completed(quest: Dictionary)
+const EconomyC := preload("res://core/economy.gd")
 
 var index := 0
 var progress := 0
@@ -63,7 +64,7 @@ func _check_level() -> void:
 			_complete(q)
 
 func _complete(q: Dictionary) -> void:
-	GameState.add_coins(int(q.get("coins", 0)))
+	EconomyC.earn(int(q.get("coins", 0)))
 	GameState.add_xp(int(q.get("xp", 0)))
 	index += 1
 	progress = 0
@@ -139,7 +140,7 @@ func claim_daily(i: int) -> bool:
 		return false
 	var t: Dictionary = daily["tasks"][i]
 	t["claimed"] = true
-	GameState.add_coins(int(t["coins"]))
+	EconomyC.earn(int(t["coins"]))
 	GameState.add_xp(int(t["xp"]))
 	changed.emit()
 	return true

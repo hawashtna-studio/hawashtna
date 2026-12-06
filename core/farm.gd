@@ -1,6 +1,7 @@
 extends Node
 ## Autoload: Farm — الزراعة بالوقت الحقيقي (planted_at بالـUnix). الأوفلاين مجاني.
 signal crop_planted(obj: PlacedObject)
+const EconomyC := preload("res://core/economy.gd")
 signal crop_ready(obj: PlacedObject)
 signal crop_harvested(obj: PlacedObject, crop_id: String, amount: int)
 signal failed(reason: String)
@@ -170,7 +171,7 @@ func plant(obj_id: int, crop_id: String) -> bool:
 	if GameState.level < int(c.get("unlock_level", 1)):
 		failed.emit("محتاج مستوى %d" % int(c.get("unlock_level", 1)))
 		return false
-	if not GameState.spend_coins(int(c.get("seed_cost", 0))):
+	if not EconomyC.spend(int(c.get("seed_cost", 0))):
 		failed.emit("العملات مش كفاية")
 		return false
 	obj.state = {"crop": crop_id, "grown": 0.0, "wet": false, "last": now()}

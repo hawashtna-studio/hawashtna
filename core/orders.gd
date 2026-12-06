@@ -2,6 +2,7 @@ extends Node
 ## Autoload: Orders — زبائن القرية يطلبون محاصيل ومنتجات بمكافأة.
 ## slot = {"order": {...}} أو {"wait_until": unix}
 signal changed
+const EconomyC := preload("res://core/economy.gd")
 signal order_delivered(order: Dictionary)
 
 const BASE_SLOTS := 3
@@ -131,7 +132,7 @@ func deliver(i: int) -> bool:
 	var o: Dictionary = slots[i]["order"]
 	for id in o["lines"]:
 		GameState.take_item(id, int(o["lines"][id]))
-	GameState.add_coins(int(o["coins"]))
+	EconomyC.earn(int(o["coins"]))
 	GameState.add_xp(int(o["xp"]))
 	slots[i] = {"wait_until": now() + REFILL_AFTER_DELIVER}
 	order_delivered.emit(o)

@@ -1,4 +1,5 @@
 extends CanvasLayer
+const EconomyC := preload("res://core/economy.gd")
 ## Recenter button + FPS/draw-call readout + touch-dot overlay.
 
 var iso_camera
@@ -306,7 +307,7 @@ func _build_farm_ui(font) -> void:
 	for id in ["molokhia", "corn", "okra", "peanut", "cane"]:
 		var c := ItemDB.crop(id)
 		var b := Button.new()
-		b.text = "%s\n%s عملة\nمستوى %s" % [c.get("name_ar", id), _ar_num(int(c.get("seed_cost", 0))), _ar_num(int(c.get("unlock_level", 1)))]
+		b.text = "%s\n%s عملة\nمستوى %s" % [c.get("name_ar", id), _ar_num(EconomyC.seed_cost_of(id)), _ar_num(int(c.get("unlock_level", 1)))]
 		b.add_theme_font_override("font", font)
 		b.add_theme_font_size_override("font_size", 22)
 		b.custom_minimum_size = Vector2(120, 130)
@@ -330,7 +331,7 @@ func _refresh_expand() -> void:
 		expand_btn.disabled = true
 		return
 	var lvl := int(n.get("level", 1))
-	var cost := int(n.get("cost", 0))
+	var cost := EconomyC.expansion_cost(n)
 	expand_btn.text = "وسّع الأرض · %s" % _ar_num(cost)
 	expand_btn.disabled = GameState.level < lvl or GameState.coins < cost
 
@@ -396,7 +397,7 @@ func shop_available() -> Array:
 		var it: Dictionary = ItemDB.items[id]
 		if it.get("shop", false) and String(it.get("category", "")) != "fence":
 			out.append(id)
-	out.sort_custom(func(a, b): return int(ItemDB.items[a].get("price", 0)) < int(ItemDB.items[b].get("price", 0)))
+	out.sort_custom(func(a, b): return EconomyC.price_of(a) < EconomyC.price_of(b))
 	return out
 
 func show_shop() -> void:
@@ -427,7 +428,7 @@ func show_shop() -> void:
 		var active := String(fit.get("fence_kind", "")) == GameState.fence_kind
 		var flocked := GameState.level < int(fit.get("unlock_level", 1))
 		var fb := Button.new()
-		var fprice := int(fit.get("price", 0))
+		var fprice := EconomyC.price_of(fid)
 		fb.text = "%s\n%s" % [fit.get("name_ar", fid), "مفعّل" if active else ("%s عملة" % _ar_num(fprice) if not flocked else "مستوى %s" % _ar_num(int(fit.get("unlock_level", 1))))]
 		fb.add_theme_font_override("font", _ui_font)
 		fb.add_theme_font_size_override("font_size", 19)
@@ -453,10 +454,10 @@ func show_shop() -> void:
 	scroll.add_child(grid)
 	for id in shop_available():
 		var it: Dictionary = ItemDB.items[id]
-		var price := int(it.get("price", 0))
+		var price := EconomyC.price_of(id)
 		var lvl := int(it.get("unlock_level", 1))
 		var locked := GameState.level < lvl
-		var poor := GameState.coins < price
+		var poor := not EconomyC.can_afford(price)
 		var b := Button.new()
 		var active := it.has("fence_kind") and String(it["fence_kind"]) == GameState.fence_kind
 		b.text = "%s\n%s" % [it.get("name_ar", id), "مفعّل" if active else ("%s عملة\n%s" % [_ar_num(price), ("مستوى %s" % _ar_num(lvl)) if locked else "متاح"])]
@@ -605,7 +606,7 @@ func _confirm_sell_all() -> void:
 		if n <= 0:
 			continue
 		_sell_items[k] = n
-		var c2: int = ItemDB.sell_price(k) * n
+		var c2: int = EconomyC.sell_quote(k, n)
 		total += c2
 		confirm_rows.add_child(_sell_row(n, String(ItemDB.crop(k).get("name_ar", k)), "= " + _ar_num(c2), Color("#FFF1D0")))
 	for k in GameState.inventory.keys():
@@ -651,7 +652,7 @@ func _do_sell_all() -> void:
 	var sold := 0
 	for k in _sell_items.keys():
 		var q: int = mini(int(_sell_items[k]), GameState.available(k))
-		if q > 0 and GameState.sell(k, q):
+		if q > 0 and EconomyC.sell(k, q):
 			sold += q
 	_sell_items.clear()
 	if confirm_panel != null:
@@ -792,7 +793,7 @@ func _barn_refresh() -> void:
 		any = true
 		var tot: int = GameState.count(k)
 		var av: int = GameState.available(k)
-		var price: int = ItemDB.sell_price(k)
+		var price: int = EconomyC.sell_price_of(k)
 		var sel: bool = _barn_sel.get(k, false) and av > 0
 		if sel:
 			total += av * price
@@ -857,8 +858,8 @@ func _barn_sell() -> void:
 		if not _barn_sel[k]:
 			continue
 		var q: int = GameState.available(k)
-		var price: int = ItemDB.sell_price(k)
-		if q > 0 and GameState.sell(k, q):
+		var price: int = EconomyC.sell_price_of(k)
+		if q > 0 and EconomyC.sell(k, q):
 			sold += q
 			coins += q * price
 	_barn_sel.clear()
@@ -1047,7 +1048,7 @@ func _hub_refresh() -> void:
 	for k in GameState.inventory.keys():
 		n_items += GameState.count(k)
 	var exp: Dictionary = World.next_expansion()
-	var exp_s: String = "الأرض كاملة" if exp.is_empty() else "%d عملة · مستوى %d" % [int(exp.get("cost", 0)), int(exp.get("level", 1))]
+	var exp_s: String = "الأرض كاملة" if exp.is_empty() else "%d عملة · مستوى %d" % [EconomyC.expansion_cost(exp), int(exp.get("level", 1))]
 	var ready_d: int = Quests.daily_ready_count()
 	var ready_o: int = Orders.deliverable_count()
 	_hub_grid.add_child(_hub_card("المتجر", "عندك %d عملة" % GameState.coins, Color("#8A5A2B"), func():

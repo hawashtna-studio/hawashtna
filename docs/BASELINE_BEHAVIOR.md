@@ -159,3 +159,23 @@ FAST=1 bash tools/smoke.sh   # من غير لقطات (ثواني)
 ماكانش بيوصل له أبدًا. محافظين على نفس السلوك (رفض بدون رسالة)، ومتسجل هنا كـBaseline.
 
 اختبار المنطق الجديد: `tools/rules_test.gd` — ١٧ فحص، داخل `tools/smoke.sh`.
+
+## المرحلة ٤ — الاقتصاد المركزي (فرع phase4-economy، من 3bb7999)
+
+`core/economy.gd` بقى مصدر الحقيقة الوحيد للمال:
+- أسعار: `price_of`, `sell_price_of`, `seed_cost_of`, `expansion_cost`
+- رصيد: `balance`, `can_afford`
+- تحويل: `spend` (نقطة الخصم الوحيدة)، `earn` (نقطة الإضافة الوحيدة)
+- بيع: `sell_quote`, `sell` (تحقق + بيع + إضافة في عملية واحدة)
+
+اللي اتحوّل ليه: `world.expand`, `farm.plant`, `orders.deliver`, `quests._complete`/`claim_daily`,
+`main` (شراء السور + البناء + فحص القدرة)، و`hud` (كل عرض سعر وحساب إجمالي بيع).
+
+اللي **مالمسوش** بالتصميم: `game_state.sell` فاضل هو عملية الخزنة (تحقق المتاح + take_item + add_coins)،
+و`orders` فاضلة بتحسب قيمة الطلب بمعادلتها القديمة (معادلة تسعير خاصة بالطلبات، مش خصم/إضافة).
+
+الفحص البنيوي في `tools/economy_test.gd`: أي ملف برّه `game_state.gd`/`economy.gd` بينادي
+`GameState.spend_coins(` أو `GameState.add_coins(` → الاختبار يفشل.
+
+اختبارات: تطابق كل الأسعار (٣٠ عنصر + ١٠ منتج + ٥ محاصيل)، خصم واحد، رفض، بيع مرة واحدة،
+تسليم طلب مرة واحدة، توسيع، زراعة، ومقارنة نصوص الواجهة حرفيًا (PASS).
