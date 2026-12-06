@@ -112,6 +112,25 @@ func _ready() -> void:
 		tk[1]["progress"] = tk[1]["count"]; tk[1]["claimed"] = true
 		tk[2]["progress"] = 1
 		main.hud.toggle_daily()
+	if "--goats" in args:
+		var spots := [Vector2i(6, 12), Vector2i(7, 12), Vector2i(6, 13)]
+		var gi := args.find("--goats")
+		if gi >= 0 and gi + 1 < args.size():
+			var list := args[gi + 1].split(";")
+			spots = []
+			for one in list:
+				var xy: PackedStringArray = one.split(",")
+				spots.append(Vector2i(int(xy[0]), int(xy[1])))
+		for c in spots:
+			var go = World.add_object("goat", c, {}, false)
+			if go != null and "--quiet" in args:
+				go.state = {"started_at": Livestock.now()}
+			print("GOAT ", c, " -> ", go)
+		await _wait(1.0)
+		for o in World.objects.values():
+			if o.type == "pen" or o.type == "goat":
+				var v = main.views.get(o.id, null)
+				print("POS ", o.type, " origin=", o.origin, " node=", (v.node.global_position if v != null else Vector3.ZERO), " z=", ((v.node.global_position.x + v.node.global_position.z) if v != null else -1.0))
 	await _wait(0.8)
 	await _shot(path)
 	get_tree().quit()

@@ -18,14 +18,13 @@ const ART := {
 	"wall": ["res://art/s_wall.png", 2.400, Vector2(0.5000, 0.7500), Vector2i(2, 2)],
 	"raakooba": ["res://art/s_raakooba.png", 3.000, Vector2(0.5000, 0.7000), Vector2i(2, 2)],
 	"mill": ["res://art/s_mill.png", 3.2, Vector2(0.50, 0.7304), Vector2i(2, 2)],
-	"qashlaq": ["res://art/s_qashlaq.png", 2.229, Vector2(0.4993, 0.8600), Vector2i(2, 2)],
+	"qashlaq": ["res://art/s_qashlaq.png", 2.281, Vector2(0.4993, 0.8600), Vector2i(2, 2)],
 	"palm": ["res://art/s_palm.png", 3.090, Vector2(0.5000, 0.97), Vector2i(1, 1)],
 	"acacia": ["res://art/acacia.png", 5.584, Vector2(0.5003, 0.96), Vector2i(2, 2)],
 	"sidr": ["res://art/sidr.png", 4.234, Vector2(0.5004, 0.96), Vector2i(1, 1)],
 	"eltayeb": ["res://art/customers/char_eltayeb.png", 0.580, Vector2(0.5000, 0.97), Vector2i(1, 1)],
 	"abulqasim": ["res://art/customers/char_abulqasim.png", 0.666, Vector2(0.5000, 0.97), Vector2i(1, 1)],
-	"pen": ["res://art/s_pen_fence.png", 3.7, Vector2(0.50, 0.66), Vector2i(3, 3)],
-	"pen_floor": ["res://art/s_pen_floor.png", 3.7, Vector2(0.50, 0.66), Vector2i(3, 3)],
+	"pen": ["res://art/s_pen.png", 3.7, Vector2(0.50, 0.66), Vector2i(3, 3)],
 	"well": ["res://art/s_well.png", 1.3, Vector2(0.50, 0.84), Vector2i(1, 1)],
 	"boat": ["res://art/s_boat.png", 1.5, Vector2(0.50, 0.82), Vector2i(1, 1)],
 	"char": ["res://art/s_char.png", 0.63, Vector2(0.50, 0.97), Vector2i(1, 1)],
@@ -918,12 +917,14 @@ func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 	s.shaded = false
 	s.double_sided = false
 	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD   # PREPASS كان بيرسم مستطيل معتم حوالين السبرايت
-	s.alpha_scissor_threshold = 0.95
+	s.alpha_scissor_threshold = float(OS.get_environment("HAW_ACUT")) if OS.get_environment("HAW_ACUT") != "" else 0.95
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var w: float = tex.get_width()
 	var h: float = tex.get_height()
 	s.pixel_size = d[1] / w
 	var a: Vector2 = d[2]
+	if nm == "pen" and OS.get_environment("HAW_PENAY") != "":
+		a = Vector2(a.x, float(OS.get_environment("HAW_PENAY")))
 	s.centered = true
 	s.flip_h = flip
 	s.offset = Vector2((0.5 - a.x) * w, (a.y - 0.5) * h)
@@ -934,39 +935,6 @@ func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 		s.no_depth_test = true
 		s.render_priority = -20
 	add_child(s)
-	if nm == "pen":
-		# أرضية الحظيرة كسبرايت لوحده، مدفوع لورا على محور الكاميرا بالظبط.
-		# الكاميرا orthographic، فالدفع على محور النظر مش بيغيّر مكانه على الشاشة،
-		# بس بيخلي الحيوانات اللي جوه الحظيرة ترسم قدامه بالعمق الطبيعي.
-		var fd: Array = ART["pen_floor"]
-		var ftex: Texture2D = load(fd[0])
-		var fs := Sprite3D.new()
-		fs.texture = ftex
-		fs.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		fs.shaded = false
-		fs.double_sided = false
-		fs.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-		fs.alpha_scissor_threshold = 0.95
-		fs.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		var fw: float = ftex.get_width()
-		var fh: float = ftex.get_height()
-		fs.pixel_size = fd[1] / fw
-		fs.centered = true
-		var fa: Vector2 = fd[2]
-		fs.offset = Vector2((0.5 - fa.x) * fw, (fa.y - 0.5) * fh)
-		fs.position = footprint_center(origin, size)
-		# (أ) الأرضية مايكتبش عمق: الحيوانات جواها ترسم فوقها بالعمق الطبيعي،
-		# والسور (سبرايت تاني) بيفضل بيكتب عمق زي ما هو فبيفضل قدامهم.
-		var fm := StandardMaterial3D.new()
-		fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		fm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-		fm.albedo_texture = ftex
-		fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		fm.alpha_scissor_threshold = 0.95
-		fm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-		fm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		fs.material_override = fm
-		add_child(fs)
 	if not nm.begins_with("f_"):
 		# ظل تلامس: بلان جراديانت لكل أصل، ابن السبرايت نفسه (ده اللي كان بيترسم فعلاً
 		# في البيلد القديم؛ الـMultiMesh كان بيطلع غير مرئي).
