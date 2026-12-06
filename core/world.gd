@@ -9,6 +9,8 @@ signal unlocked_changed
 signal expanded
 signal world_reset      # بعد تحميل/لعبة جديدة: الـviews تعيد البناء
 
+const PenRulesC := preload("res://rules/pen_rules.gd")
+
 const W := 20
 const H := 20
 const START_RECT := Rect2i(5, 5, 10, 10)
@@ -134,13 +136,8 @@ func find_free_spot(type: String) -> Variant:
 
 func in_pen_cell(c: Vector2i) -> bool:
 	# خلية جوه حظيرة؟ (الحظيرة سبرايت واحد معتم، فأي حيوان جواها بيختفي)
-	for o in objects.values():
-		if o.type != "pen":
-			continue
-		for cc in o.cells():
-			if cc == c:
-				return true
-	return false
+	# القاعدة نفسها بقت في rules/pen_rules.gd — مكان واحد للتلات استخدامات.
+	return PenRulesC.in_pen_cell(objects, c)
 
 func can_place(type: String, origin: Vector2i, ignore_id: int = -1) -> bool:
 	var need: String = ItemDB.def(type).get("terrain", "land")

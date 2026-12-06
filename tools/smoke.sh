@@ -62,6 +62,7 @@ echo "== smoke: $PROJ  →  $OUT"
 step import bash -c "cd '$PROJ' && '$G' --headless --path . --import"
 step check_sprites bash -c "cd '$PROJ' && python3 tools/check_sprites.py art | tail -3"
 step save_roundtrip bash -c "rm -f '$OUT/rt.json'; cd '$PROJ' && HAW_SAVE='$OUT/rt.json' HAW_FRESH=1 '$G' --headless --path . --script res://tools/save_roundtrip.gd | tail -3"
+step rules_test bash -c "rm -f '$OUT/rules.json'; cd '$PROJ' && HAW_SAVE='$OUT/rules.json' HAW_FRESH=1 '$G' --headless --path . --script res://tools/rules_test.gd | tail -2"
 step step4_test bash -c "rm -f '$OUT/step4.json'; cd '$PROJ' && HAW_SAVE='$OUT/step4.json' '$G' --headless --path . --script res://tools/step4_test.gd | tail -2"
 # offline_test معطّل عن قصد: بيفتح user://save.json مباشرة (عيب موجود مسبقًا) — مش جزء من الشبكة
 

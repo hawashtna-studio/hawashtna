@@ -16,6 +16,10 @@ var NO_SHPLANE := OS.get_environment("HAW_NOSH") != ""
 # بيانات الفن بقت في data/art.json — core/art_db.gd بيحمّلها ويتحقق منها (تحقق مستقل).
 # نفس الشكل القديم بالظبط: name -> [texture, ww, Vector2(anchor), Vector2i(footprint)]
 const ArtDBC := preload("res://core/art_db.gd")
+# المرحلة ٣: الإدخال بقى ترجمة نية (input/)، والقواعد في rules/ — نفس السلوك بالحرف.
+const InteractionC := preload("res://input/interaction.gd")
+const PlacementC := preload("res://rules/placement.gd")
+const PenRulesC := preload("res://rules/pen_rules.gd")
 var ART: Dictionary = ArtDBC.load_table()
 
 const BUILD_MIN_X := 5
@@ -859,13 +863,7 @@ func _no_contact_shadow(nm: String, origin: Vector2i) -> bool:
 	return false
 
 func _in_any_pen(c: Vector2i) -> bool:
-	for o in World.objects.values():
-		if o.type != "pen":
-			continue
-		for cc in o.cells():
-			if cc == c:
-				return true
-	return false
+	return PenRulesC.in_pen_cell(World.objects, c)
 
 var _pen_ring: ImageTexture = null
 func _pen_ring_tex() -> ImageTexture:
@@ -1558,67 +1556,82 @@ func on_animal_tap(obj) -> void:
 		_float_text(obj.center(), UtilC.fmt_duration(Livestock.seconds_left(obj)), Color("#FFF1D0"))
 
 func on_tap(p: Vector2) -> void:
+	# المدخل بقى طبقتين: input/interaction.gd بيترجم اللمسة لنيّة، والدوال تحت بتنفّذ.
+	# الترتيب والقواعد زي on_tap القديمة بالحرف — أي تعديل لازم يعدّي tools/smoke.sh.
 	if placing != "":
-		var c0: Vector2i = iso_camera.screen_to_cell(p)
-		var org := World.origin_for_tap(placing, c0)
-		if not World.can_place(placing, org):
-			hud.caption.text = "المكان مش فاضي"
-			return
-		var price := int(ItemDB.def(placing).get("price", 0))
-		if not GameState.spend_coins(price):
-			hud.caption.text = "مش كفاية عملات"
-			placing = ""
-			return
-		var nm: String = ItemDB.def(placing).get("name_ar", placing)
-		var o = World.add_object(placing, org)
-		if o != null:
-			_float_text(o.center(), "-%d" % price, Color("#FFB3A0"))
-		hud.caption.text = "اتبنى %s — %d عملة" % [nm, GameState.coins]
+		_tap_place(p)
 		return
 	var hit = _hit_asset(p)
-	if hit != null and hit.get("nest", false):
-		_tap_nest()
-		return
-	if hud.plant_panel.visible and hit == null:
+	var intent: Dictionary = InteractionC.classify(hit, selected, remove_mode, hud.plant_panel.visible)
+	if bool(intent.get("hide_plant", false)):
 		hud.hide_plant_menu()
-	if remove_mode:
-		if hit != null:
-			remove_asset(hit)
-		else:
-			remove_net_cell(iso_camera.screen_to_cell(p))
+	match String(intent.get("kind", InteractionC.NONE)):
+		InteractionC.NEST:
+			_tap_nest()
+		InteractionC.REMOVE:
+			_tap_remove(p, hit)
+		InteractionC.ANIMAL:
+			on_animal_tap(World.objects[hit.oid])
+		InteractionC.WELL:
+			on_well_tap(World.objects[hit.oid])
+		InteractionC.FIELD:
+			on_field_tap(World.objects[hit.oid])
+		InteractionC.SELECT:
+			_tap_select(hit)
+		InteractionC.HIT_CELL:
+			cursor.show_cell(hit.origin, hit.size, false)
+		InteractionC.CELL:
+			_tap_cell(p)
+		InteractionC.MOVE:
+			await _tap_move_selected(p)
+		_:
+			pass
+
+# ---- تنفيذ النيّات (كانت كلها جوه on_tap) ----
+func _tap_place(p: Vector2) -> void:
+	var c0: Vector2i = iso_camera.screen_to_cell(p)
+	var org := World.origin_for_tap(placing, c0)
+	if not World.can_place(placing, org):
+		hud.caption.text = "المكان مش فاضي"
 		return
-	if hit != null and hit.get("edge", false):
+	var price := int(ItemDB.def(placing).get("price", 0))
+	if not GameState.spend_coins(price):
+		hud.caption.text = "مش كفاية عملات"
+		placing = ""
 		return
-	if hit != null and hit.get("type_id", "") != "" and Livestock.is_animal(World.objects.get(hit.oid, null)) and selected == null:
-		on_animal_tap(World.objects[hit.oid])
-		return
-	if hit != null and hit.get("type_id", "") == "well" and selected == null:
-		on_well_tap(World.objects[hit.oid])
-		return
-	if hit != null and hit.get("type_id", "") == "field" and selected == null:
-		on_field_tap(World.objects[hit.oid])
-		return
-	if hit != null and (selected == null or hit == selected):
-		if hit == selected:
-			_select(null)
-			cursor.visible = false
-		else:
-			_select(hit)
-		return
+	var nm: String = ItemDB.def(placing).get("name_ar", placing)
+	var o = World.add_object(placing, org)
+	if o != null:
+		_float_text(o.center(), "-%d" % price, Color("#FFB3A0"))
+	hud.caption.text = "اتبنى %s — %d عملة" % [nm, GameState.coins]
+
+func _tap_remove(p: Vector2, hit) -> void:
 	if hit != null:
-		cursor.show_cell(hit.origin, hit.size, false)
-		return
+		remove_asset(hit)
+	else:
+		remove_net_cell(iso_camera.screen_to_cell(p))
+
+func _tap_select(hit) -> void:
+	if hit == selected:
+		_select(null)
+		cursor.visible = false
+	else:
+		_select(hit)
+
+func _tap_cell(p: Vector2) -> void:
 	var c: Vector2i = iso_camera.screen_to_cell(p)
-	if selected == null:
-		cursor.show_cell(c, Vector2i.ONE, is_cell_valid(c))
-		return
+	cursor.show_cell(c, Vector2i.ONE, is_cell_valid(c))
+
+func _tap_move_selected(p: Vector2) -> void:
 	var a = selected
+	var c: Vector2i = iso_camera.screen_to_cell(p)
 	var size: Vector2i = a.size
 	var origin := c - Vector2i((size.x - 1) / 2, (size.y - 1) / 2)
-	var ok := footprint_valid(origin, size, a)
-	if ok and String(ItemDB.def(String(a.get("type_id", ""))).get("category", "")) == "animal" and _in_any_pen(origin):
-		hud.caption.text = "الحيوانات مبتقفش جوه الحظيرة"
-		ok = false
+	var verdict: Dictionary = PlacementC.can_move(String(a.get("type_id", "")), origin, size, a.oid, World.objects)
+	var ok: bool = bool(verdict.get("ok", false))
+	var reason := String(verdict.get("reason", ""))
+	if reason != "":
+		hud.caption.text = reason
 	cursor.show_cell(origin, size, ok)
 	if ok:
 		World.move_object(a.oid, origin)
