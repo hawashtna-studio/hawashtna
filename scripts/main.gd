@@ -25,8 +25,7 @@ const ART := {
 	"sidr": ["res://art/sidr.png", 4.234, Vector2(0.5004, 0.96), Vector2i(1, 1)],
 	"eltayeb": ["res://art/customers/char_eltayeb.png", 0.580, Vector2(0.5000, 0.97), Vector2i(1, 1)],
 	"abulqasim": ["res://art/customers/char_abulqasim.png", 0.666, Vector2(0.5000, 0.97), Vector2i(1, 1)],
-	"pen": ["res://art/s_pen_fence.png", 3.7, Vector2(0.50, 0.95), Vector2i(3, 3)],
-	"pen_floor": ["res://art/s_pen_floor.png", 3.7, Vector2(0.50, 0.95), Vector2i(3, 3)],
+	"pen": ["res://art/s_pen.png", 3.7, Vector2(0.50, 0.95), Vector2i(3, 3)],
 	"well": ["res://art/s_well.png", 1.3, Vector2(0.50, 0.84), Vector2i(1, 1)],
 	"boat": ["res://art/s_boat.png", 1.5, Vector2(0.50, 0.82), Vector2i(1, 1)],
 	"char": ["res://art/s_char.png", 0.63, Vector2(0.50, 0.97), Vector2i(1, 1)],
@@ -910,6 +909,19 @@ func _ensure_lip() -> Texture2D:
 		lip_tex = load("res://art/tiles/s_field_lip.png")
 	return lip_tex
 
+func _no_contact_shadow(nm: String, origin: Vector2i) -> bool:
+	# أرضية الحظيرة لازم تفضل ترابي نضيف: مفيش ظل تلامس للحظيرة نفسها
+	# ولا لأي أصل واقف جوه خلاياها (ظل الحيوان كان بيترسم فوق الأرضية).
+	if nm == "pen":
+		return true
+	for o in World.objects.values():
+		if o.type != "pen":
+			continue
+		for c in o.cells():
+			if c == origin:
+				return true
+	return false
+
 func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 	var d: Array = ART[nm]
 	var tex: Texture2D = load(d[0])
@@ -942,46 +954,7 @@ func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 		# الإزاحة على الشاشة — الكاميرا orthographic، فالإزاحة دي بتصلّح
 		# المكان والعمق مع بعض ومش بتغيّر حجم الرسمة.
 		s.position += Vector3(PEN_ART_OFFSET, 0.0, PEN_ART_OFFSET)
-	if nm == "pen":
-		# (١) السور: بلان واحد بيكتب عمق عند مركز الحظيرة. ممكن يتزحزح ناحية الكاميرا
-		# على محور النظر بالظبط (الكاميرا orthographic، فمكانه على الشاشة ما بيتغيّرش)
-		# عشان يبقى قدام الحيوانات اللي جوه الحظيرة.
-		if OS.get_environment("HAW_PENPUSH") != "":
-			var kp := float(OS.get_environment("HAW_PENPUSH"))
-			var cd := Vector3(0.612, 0.5, 0.612).normalized()
-			if iso_camera != null and is_instance_valid(iso_camera) and iso_camera.cam != null:
-				cd = (iso_camera.cam.global_position - s.position).normalized()
-			s.position += cd * kp
-		# (٢) أرضية الحظيرة كسبرايت لوحده، وما بتكتبش عمق: الحيوانات جواها
-		# بترسم فوقها بالعمق الطبيعي، والسور بيفضل بيكتب عمق فبيغطيهم.
-		var fd: Array = ART["pen_floor"]
-		var ftex: Texture2D = load(fd[0])
-		var fs := Sprite3D.new()
-		fs.texture = ftex
-		fs.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		fs.shaded = false
-		fs.double_sided = false
-		fs.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-		fs.alpha_scissor_threshold = 0.95
-		fs.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		var fw: float = ftex.get_width()
-		var fh: float = ftex.get_height()
-		fs.pixel_size = fd[1] / fw
-		fs.centered = true
-		var fa: Vector2 = fd[2]
-		fs.offset = Vector2((0.5 - fa.x) * fw, (fa.y - 0.5) * fh)
-		fs.position = footprint_center(origin, size) + Vector3(PEN_ART_OFFSET, 0.0, PEN_ART_OFFSET)
-		var fm := StandardMaterial3D.new()
-		fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		fm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-		fm.albedo_texture = ftex
-		fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		fm.alpha_scissor_threshold = 0.95
-		fm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-		fm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		fs.material_override = fm
-		add_child(fs)
-	if not nm.begins_with("f_"):
+	if not nm.begins_with("f_") and not _no_contact_shadow(nm, origin):
 		# ظل تلامس: بلان جراديانت لكل أصل، ابن السبرايت نفسه (ده اللي كان بيترسم فعلاً
 		# في البيلد القديم؛ الـMultiMesh كان بيطلع غير مرئي).
 		# المقاس من عرض الأصل نفسه، والاتجاه ناحية تحت-شمال (النور من فوق يمين).
