@@ -912,11 +912,12 @@ func _ensure_lip() -> Texture2D:
 const SHADOW_NAMES := ["house", "palm", "acacia", "sidr", "qashlaq"]
 
 func _want_shadow(nm: String) -> bool:
-	# ظل التلامس للأجسام الكبيرة بس: البيت، النخل، الشجر، الكوخ، والحيوانات.
-	# قطع السور/الحيطة المتكررة (e_*) ملهاش ظل: ظلالها كانت بتتجمع شرايط سودا تحت السور.
-	if SHADOW_NAMES.has(nm):
-		return true
-	return String(ItemDB.def(nm).get("category", "")) == "animal"
+	# ظل تلامس لكل أصل واقف على الأرض. المستثنى بس:
+	# قطع السور/الحيطة المتكررة (e_*) — ظلالها كانت بتتجمع شرايط سودا تحت السور —
+	# وبلاطات الحقول (f_*) لأنها مسطحة على الأرض أصلًا.
+	if nm.begins_with("e_") or nm.begins_with("f_"):
+		return false
+	return true
 
 func _no_contact_shadow(nm: String, origin: Vector2i) -> bool:
 	# أرضية الحظيرة لازم تفضل ترابي نضيف: مفيش ظل تلامس للحظيرة نفسها
