@@ -8,6 +8,7 @@ const AnimActorC := preload("res://scripts/animated_actor.gd")
 const MAP_W := 20
 const MAP_H := 20
 const CELL := 1.0
+const PEN_ART_OFFSET := 1.28   # تصحيح مكان رسم الحظيرة بعد رفع أنكورها لـ0.95
 var NO_LIP := OS.get_environment("HAW_LIP") == ""   # الشريط القديم كان سبب البقعة الداكنة
 var NO_BASE := OS.get_environment("HAW_NOBASE") != ""
 var NO_SHPLANE := OS.get_environment("HAW_NOSH") != ""
@@ -24,7 +25,8 @@ const ART := {
 	"sidr": ["res://art/sidr.png", 4.234, Vector2(0.5004, 0.96), Vector2i(1, 1)],
 	"eltayeb": ["res://art/customers/char_eltayeb.png", 0.580, Vector2(0.5000, 0.97), Vector2i(1, 1)],
 	"abulqasim": ["res://art/customers/char_abulqasim.png", 0.666, Vector2(0.5000, 0.97), Vector2i(1, 1)],
-	"pen": ["res://art/s_pen.png", 3.7, Vector2(0.50, 0.66), Vector2i(3, 3)],
+	"pen": ["res://art/s_pen_fence.png", 3.7, Vector2(0.50, 0.95), Vector2i(3, 3)],
+	"pen_floor": ["res://art/s_pen_floor.png", 3.7, Vector2(0.50, 0.95), Vector2i(3, 3)],
 	"well": ["res://art/s_well.png", 1.3, Vector2(0.50, 0.84), Vector2i(1, 1)],
 	"boat": ["res://art/s_boat.png", 1.5, Vector2(0.50, 0.82), Vector2i(1, 1)],
 	"char": ["res://art/s_char.png", 0.63, Vector2(0.50, 0.97), Vector2i(1, 1)],
@@ -917,14 +919,12 @@ func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 	s.shaded = false
 	s.double_sided = false
 	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD   # PREPASS كان بيرسم مستطيل معتم حوالين السبرايت
-	s.alpha_scissor_threshold = float(OS.get_environment("HAW_ACUT")) if OS.get_environment("HAW_ACUT") != "" else 0.95
+	s.alpha_scissor_threshold = 0.95
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var w: float = tex.get_width()
 	var h: float = tex.get_height()
 	s.pixel_size = d[1] / w
 	var a: Vector2 = d[2]
-	if nm == "pen" and OS.get_environment("HAW_PENAY") != "":
-		a = Vector2(a.x, float(OS.get_environment("HAW_PENAY")))
 	s.centered = true
 	s.flip_h = flip
 	s.offset = Vector2((0.5 - a.x) * w, (a.y - 0.5) * h)
@@ -935,6 +935,52 @@ func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 		s.no_depth_test = true
 		s.render_priority = -20
 	add_child(s)
+	if nm == "pen":
+		# الأنكور 0.95 = قاعدة الرسمة عند نقطة العقدة، فالرسمة كلها فوق الأرض
+		# ومفيش قص. عشان قاعدة الرسمة تفضل على الرُكن الأمامي لخلية 3×3
+		# (زي ما كانت بأنكور 0.66) بنزحزح العقدة ناحية الكاميرا بنفس مقدار
+		# الإزاحة على الشاشة — الكاميرا orthographic، فالإزاحة دي بتصلّح
+		# المكان والعمق مع بعض ومش بتغيّر حجم الرسمة.
+		s.position += Vector3(PEN_ART_OFFSET, 0.0, PEN_ART_OFFSET)
+	if nm == "pen":
+		# (١) السور: بلان واحد بيكتب عمق عند مركز الحظيرة. ممكن يتزحزح ناحية الكاميرا
+		# على محور النظر بالظبط (الكاميرا orthographic، فمكانه على الشاشة ما بيتغيّرش)
+		# عشان يبقى قدام الحيوانات اللي جوه الحظيرة.
+		if OS.get_environment("HAW_PENPUSH") != "":
+			var kp := float(OS.get_environment("HAW_PENPUSH"))
+			var cd := Vector3(0.612, 0.5, 0.612).normalized()
+			if iso_camera != null and is_instance_valid(iso_camera) and iso_camera.cam != null:
+				cd = (iso_camera.cam.global_position - s.position).normalized()
+			s.position += cd * kp
+		# (٢) أرضية الحظيرة كسبرايت لوحده، وما بتكتبش عمق: الحيوانات جواها
+		# بترسم فوقها بالعمق الطبيعي، والسور بيفضل بيكتب عمق فبيغطيهم.
+		var fd: Array = ART["pen_floor"]
+		var ftex: Texture2D = load(fd[0])
+		var fs := Sprite3D.new()
+		fs.texture = ftex
+		fs.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		fs.shaded = false
+		fs.double_sided = false
+		fs.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		fs.alpha_scissor_threshold = 0.95
+		fs.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		var fw: float = ftex.get_width()
+		var fh: float = ftex.get_height()
+		fs.pixel_size = fd[1] / fw
+		fs.centered = true
+		var fa: Vector2 = fd[2]
+		fs.offset = Vector2((0.5 - fa.x) * fw, (fa.y - 0.5) * fh)
+		fs.position = footprint_center(origin, size) + Vector3(PEN_ART_OFFSET, 0.0, PEN_ART_OFFSET)
+		var fm := StandardMaterial3D.new()
+		fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		fm.albedo_texture = ftex
+		fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		fm.alpha_scissor_threshold = 0.95
+		fm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		fm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		fs.material_override = fm
+		add_child(fs)
 	if not nm.begins_with("f_"):
 		# ظل تلامس: بلان جراديانت لكل أصل، ابن السبرايت نفسه (ده اللي كان بيترسم فعلاً
 		# في البيلد القديم؛ الـMultiMesh كان بيطلع غير مرئي).
