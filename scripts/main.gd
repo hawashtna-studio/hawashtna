@@ -15,10 +15,10 @@ var NO_SHPLANE := OS.get_environment("HAW_NOSH") != ""
 # name: [texture, world width of whole image, anchor (fraction of image: footprint centre on the ground), footprint cells (x, z)]
 const ART := {
 	"house": ["res://art/s_house.png", 4.4, Vector2(0.50, 0.78), Vector2i(3, 2)],
-	"wall": ["res://art/s_wall.png", 2.4, Vector2(0.50, 0.75), Vector2i(2, 2)],
-	"raakooba": ["res://art/s_raakooba.png", 3.0, Vector2(0.50, 0.7), Vector2i(2, 2)],
+	"wall": ["res://art/s_wall.png", 2.400, Vector2(0.5000, 0.7500), Vector2i(2, 2)],
+	"raakooba": ["res://art/s_raakooba.png", 3.000, Vector2(0.5000, 0.7000), Vector2i(2, 2)],
 	"mill": ["res://art/s_mill.png", 3.2, Vector2(0.50, 0.7304), Vector2i(2, 2)],
-	"qashlaq": ["res://art/s_qashlaq.png", 2.2, Vector2(0.50, 0.86), Vector2i(2, 2)],
+	"qashlaq": ["res://art/s_qashlaq.png", 2.229, Vector2(0.4993, 0.8600), Vector2i(2, 2)],
 	"palm": ["res://art/s_palm.png", 3.090, Vector2(0.5000, 0.97), Vector2i(1, 1)],
 	"acacia": ["res://art/acacia.png", 5.584, Vector2(0.5003, 0.96), Vector2i(2, 2)],
 	"sidr": ["res://art/sidr.png", 4.234, Vector2(0.5004, 0.96), Vector2i(1, 1)],
@@ -817,9 +817,9 @@ var _sh_mat: StandardMaterial3D
 func _shadow_mat() -> StandardMaterial3D:
 	if _sh_mat == null:
 		var g := Gradient.new()
-		g.set_color(0, Color(0, 0, 0, 0.50))
+		g.set_color(0, Color(0, 0, 0, 0.78))
 		g.set_color(1, Color(0, 0, 0, 0.0))
-		g.set_offset(0, 0.15)
+		g.set_offset(0, 0.22)
 		var gt := GradientTexture2D.new()
 		gt.gradient = g
 		gt.fill = GradientTexture2D.FILL_RADIAL
@@ -955,6 +955,17 @@ func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 		var fa: Vector2 = fd[2]
 		fs.offset = Vector2((0.5 - fa.x) * fw, (fa.y - 0.5) * fh)
 		fs.position = footprint_center(origin, size)
+		# (أ) الأرضية مايكتبش عمق: الحيوانات جواها ترسم فوقها بالعمق الطبيعي،
+		# والسور (سبرايت تاني) بيفضل بيكتب عمق زي ما هو فبيفضل قدامهم.
+		var fm := StandardMaterial3D.new()
+		fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		fm.albedo_texture = ftex
+		fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		fm.alpha_scissor_threshold = 0.95
+		fm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		fm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		fs.material_override = fm
 		add_child(fs)
 	if not nm.begins_with("f_"):
 		# ظل تلامس: بلان جراديانت لكل أصل، ابن السبرايت نفسه (ده اللي كان بيترسم فعلاً
@@ -966,10 +977,11 @@ func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 		pl.size = Vector2(r * 2.0, r * 2.0)
 		sh.mesh = pl
 		sh.material_override = _shadow_mat()
-		sh.position = Vector3(r * 0.45, 0.012, r * 0.32)
+		var sc0 := footprint_center(origin, size)
+		sh.position = Vector3(sc0.x + r * 0.45, 0.012, sc0.z + r * 0.32)
 		sh.scale = Vector3(1.5, 1.0, 0.62)
 		sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		s.add_child(sh)
+		add_child(sh)
 	if SKIRT.has(nm):
 		# تنورة تراب غير منتظمة تحت المبنى عشان ميبقاش طاير على النجيل
 		var sk := MeshInstance3D.new()
