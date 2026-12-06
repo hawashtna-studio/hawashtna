@@ -1,5 +1,7 @@
 extends CanvasLayer
 const EconomyC := preload("res://core/economy.gd")
+const UiModel := preload("res://ui/ui_model.gd")
+const ShopScreen := preload("res://ui/screens/shop.gd")
 ## Recenter button + FPS/draw-call readout + touch-dot overlay.
 
 var iso_camera
@@ -392,96 +394,17 @@ var _ui_font
 var _buy_cb := Callable()
 
 func shop_available() -> Array:
-	var out := []
-	for id in ItemDB.items.keys():
-		var it: Dictionary = ItemDB.items[id]
-		if it.get("shop", false) and String(it.get("category", "")) != "fence":
-			out.append(id)
-	out.sort_custom(func(a, b): return EconomyC.price_of(a) < EconomyC.price_of(b))
-	return out
+	# الترتيب والفلترة بقوا في ui_model — نفس القيمة بالحرف
+	return UiModel.shop_item_ids()
 
 func show_shop() -> void:
 	if main_ref and main_ref.has_method("cancel_place"):
 		main_ref.cancel_place()
 	for c in shop_body.get_children():
 		c.queue_free()
-	var title := Label.new()
-	title.text = "المتجر — %d عملة" % GameState.coins
-	title.add_theme_font_override("font", _ui_font)
-	title.add_theme_font_size_override("font_size", 30)
-	title.add_theme_color_override("font_color", Color("#FFF1D0"))
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	shop_body.add_child(title)
-	var ftitle := Label.new()
-	ftitle.text = "السور"
-	ftitle.add_theme_font_override("font", _ui_font)
-	ftitle.add_theme_font_size_override("font_size", 24)
-	ftitle.add_theme_color_override("font_color", Color("#F0D9A8"))
-	shop_body.add_child(ftitle)
-	var frow := HBoxContainer.new()
-	frow.add_theme_constant_override("separation", 10)
-	shop_body.add_child(frow)
-	for fid in ["fence_wood", "fence_mud", "fence_big"]:
-		var fit: Dictionary = ItemDB.def(fid)
-		if fit.is_empty():
-			continue
-		var active := String(fit.get("fence_kind", "")) == GameState.fence_kind
-		var flocked := GameState.level < int(fit.get("unlock_level", 1))
-		var fb := Button.new()
-		var fprice := EconomyC.price_of(fid)
-		fb.text = "%s\n%s" % [fit.get("name_ar", fid), "مفعّل" if active else ("%s عملة" % _ar_num(fprice) if not flocked else "مستوى %s" % _ar_num(int(fit.get("unlock_level", 1))))]
-		fb.add_theme_font_override("font", _ui_font)
-		fb.add_theme_font_size_override("font_size", 19)
-		fb.custom_minimum_size = Vector2(200, 62)
-		for st in ["normal", "hover", "pressed", "focus", "disabled"]:
-			fb.add_theme_stylebox_override(st, _style(Color("#8A5A2B") if active else Color("#3E8E41") if not flocked else Color("#6B6259")))
-		fb.add_theme_color_override("font_color", Color("#FFF1D0"))
-		fb.disabled = active or flocked
-		var fid2: String = String(fid)
-		fb.pressed.connect(func():
-			ui_block()
-			if _buy_cb.is_valid():
-				_buy_cb.call(fid2))
-		frow.add_child(fb)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 280)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	shop_body.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 6
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 8)
-	scroll.add_child(grid)
-	for id in shop_available():
-		var it: Dictionary = ItemDB.items[id]
-		var price := EconomyC.price_of(id)
-		var lvl := int(it.get("unlock_level", 1))
-		var locked := GameState.level < lvl
-		var poor := not EconomyC.can_afford(price)
-		var b := Button.new()
-		var active := it.has("fence_kind") and String(it["fence_kind"]) == GameState.fence_kind
-		b.text = "%s\n%s" % [it.get("name_ar", id), "مفعّل" if active else ("%s عملة\n%s" % [_ar_num(price), ("مستوى %s" % _ar_num(lvl)) if locked else "متاح"])]
-		b.add_theme_font_override("font", _ui_font)
-		b.add_theme_font_size_override("font_size", 17)
-		b.custom_minimum_size = Vector2(138, 66)
-		var col := Color("#3E8E41") if not locked and not poor else Color("#6B6259")
-		for st in ["normal", "hover", "pressed", "focus", "disabled"]:
-			b.add_theme_stylebox_override(st, _style(col))
-		b.add_theme_color_override("font_color", Color("#FFF1D0"))
-		b.disabled = locked or poor or active
-		if not locked:
-			b.pressed.connect(func():
-				ui_block()
-				if _buy_cb.is_valid():
-					_buy_cb.call(id))
-		grid.add_child(b)
-	var hint := Label.new()
-	hint.text = "اختار حاجة وبعدين اضغط على الأرض لبنائها"
-	hint.add_theme_font_override("font", _ui_font)
-	hint.add_theme_font_size_override("font_size", 20)
-	hint.add_theme_color_override("font_color", Color("#F0D9A8"))
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	shop_body.add_child(hint)
+	# الشاشة نفسها في ui/screens/shop.gd — نفس العناصر بنفس الترتيب
+	# بنبعت غلاف بسيط عشان الشراء يفضل بيقرا _buy_cb في لحظة الضغط (زي القديم بالحرف)
+	ShopScreen.build(shop_body, _ui_font, _style, ui_block, func(id): if _buy_cb.is_valid(): _buy_cb.call(id))
 	shop_panel.visible = true
 
 func hide_shop() -> void:
@@ -623,8 +546,8 @@ func _confirm_sell_all() -> void:
 	confirm_panel.visible = true
 
 func _ar_num(v: int) -> String:
-	# أرقام غربية 0-9 زي ما مورا طلب — النص عربي والأرقام بس لاتينية
-	return str(v)
+	# التنسيق نفسه بقى في ui_model (مكان واحد) — نفس النتيجة بالحرف
+	return UiModel.ar_num(v)
 
 func _sell_row(n: int, nm: String, right: String, col: Color) -> HBoxContainer:
 	# صف بترتيب LTR صريح عشان الأرقام والاسم ميتقلبوش

@@ -104,6 +104,10 @@ func _ready() -> void:
 		main.apply_layers()
 		main.hud.toggle_hub()
 		main.hud.toggle_layers()
+	if "--orders" in args:
+		# أداة لقطات فقط: بتفتح شاشة الطلبات للتصوير. مش بتتشاف في تشغيل اللعبة العادي.
+		main.hud._toggle_orders()
+		await _wait(0.4)
 	if "--hub" in args:
 		main.hud.toggle_hub()
 	if "--daily" in args:
