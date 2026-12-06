@@ -1008,6 +1008,23 @@ func evict_animals_from_pens() -> void:
 		_spawn_view(o)
 		print("EVICT ", o.type, " -> ", t)
 
+func _content_bottom(tex: Texture2D) -> float:
+	# آخر صف فيه بكسل معتم، كنسبة من ارتفاع الصورة (0..1).
+	var img: Image = tex.get_image()
+	if img == null:
+		return 1.0
+	var w := img.get_width()
+	var h := img.get_height()
+	for y in range(h - 1, -1, -1):
+		var x := 0
+		while x < w:
+			if img.get_pixel(x, y).a >= 0.03:
+				return float(y + 1) / float(h)
+			x += 2
+	return 1.0
+
+const CAM_UP_PER_UNIT := 0.708   # إزاحة رأسية على الشاشة لكل وحدة تحرّك على محور النظر
+
 func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 	var d: Array = ART[nm]
 	var tex: Texture2D = load(d[0])
@@ -1023,11 +1040,21 @@ func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 	var h: float = tex.get_height()
 	s.pixel_size = d[1] / w
 	var a: Vector2 = d[2]
+	var size: Vector2i = d[3]
+	# قاعدة كل أصل بتنزل على آخر بكسل معتم فيه، عشان الأرض متقصّهوش بخط أفقي.
+	# الإزاحة على محور النظر بتحافظ على مكانه على الشاشة بالظبط (كاميرا orthographic).
+	var koff := 0.0
+	if nm == "pen":
+		koff = PEN_ART_OFFSET
+	elif not nm.begins_with("f_") and not nm.begins_with("e_") and not nm.begins_with("nest"):
+		var bot := _content_bottom(tex)
+		if bot > a.y:
+			koff = (bot - a.y) * (float(d[1]) * h / w) / CAM_UP_PER_UNIT
+			a = Vector2(a.x, bot)
 	s.centered = true
 	s.flip_h = flip
 	s.offset = Vector2((0.5 - a.x) * w, (a.y - 0.5) * h)
-	var size: Vector2i = d[3]
-	s.position = footprint_center(origin, size)
+	s.position = footprint_center(origin, size) + Vector3(koff, 0.0, koff)
 	if nm.begins_with("f_"):
 		# الحقل صورة ماسة مسطحة واقفة كـbillboard: نصها السفلي كان بيتقص تحت الأرض. نرسمه بدون اختبار عمق وقبل باقي الأجسام.
 		s.no_depth_test = true
@@ -1726,6 +1753,12 @@ func _build_views() -> void:
 		_spawn_view(o)
 
 func _on_obj_added(obj) -> void:
+	# حيوان بينزل جوه الحظيرة بيتنقل فورًا لأقرب خلية عشب برّه.
+	if String(ItemDB.def(obj.type).get("category", "")) == "animal" and _in_any_pen(obj.origin):
+		var t := _free_grass_near(obj.origin)
+		if t.x >= 0:
+			World.move_object(obj.id, t)
+			print("EVICT(added) ", obj.type, " -> ", t)
 	_spawn_view(obj)
 
 func _on_obj_removed(obj) -> void:

@@ -112,6 +112,24 @@ func _ready() -> void:
 		tk[1]["progress"] = tk[1]["count"]; tk[1]["claimed"] = true
 		tk[2]["progress"] = 1
 		main.hud.toggle_daily()
+	if "--place" in args:
+		var pi := args.find("--place")
+		if pi >= 0 and pi + 1 < args.size():
+			var spec: String = args[pi + 1]
+			var parts: PackedStringArray = spec.split(",")
+			var tid: String = parts[0]
+			var spot = null
+			if parts.size() >= 3:
+				spot = Vector2i(int(parts[1]), int(parts[2]))
+			else:
+				spot = World.find_free_spot(tid)
+			print("PLACE ", tid, " at ", spot, " score=", World.last_spot_score)
+			if spot != null:
+				var po = World.add_object(tid, spot, {}, false)
+				print("PLACED ", po)
+				await _wait(0.8)
+				main.iso_camera.target_pos = Vector3(spot.x + 1.5, 0, spot.y + 1.5)
+				await _wait(0.6)
 	if "--goats" in args:
 		var spots := [Vector2i(6, 12), Vector2i(7, 12), Vector2i(6, 13)]
 		var gi := args.find("--goats")

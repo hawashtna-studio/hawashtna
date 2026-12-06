@@ -132,9 +132,20 @@ func find_free_spot(type: String) -> Variant:
 					return Vector2i(x, z)
 	return best
 
+func in_pen_cell(c: Vector2i) -> bool:
+	# خلية جوه حظيرة؟ (الحظيرة سبرايت واحد معتم، فأي حيوان جواها بيختفي)
+	for o in objects.values():
+		if o.type != "pen":
+			continue
+		for cc in o.cells():
+			if cc == c:
+				return true
+	return false
+
 func can_place(type: String, origin: Vector2i, ignore_id: int = -1) -> bool:
 	var need: String = ItemDB.def(type).get("terrain", "land")
 	var s := ItemDB.size_of(type)
+	var animal := String(ItemDB.def(type).get("category", "")) == "animal"
 	for x in s.x:
 		for y in s.y:
 			var c := origin + Vector2i(x, y)
@@ -147,6 +158,8 @@ func can_place(type: String, origin: Vector2i, ignore_id: int = -1) -> bool:
 			elif t == T.WATER or t == T.LEGACY_BLOCK:
 				return false
 			if occupied.has(c) and occupied[c] != ignore_id:
+				return false
+			if animal and in_pen_cell(c):
 				return false
 	return true
 
