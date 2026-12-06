@@ -16,6 +16,11 @@ func _ready() -> void:
 			size = float(args[i + 1])
 		elif args[i] == "--nohud":
 			show_hud = false
+	# أداة لقطات فقط: تجميد ساعة المحرك. مابيتشغّلش في اللعب العادي.
+	var prev_time_scale := Engine.time_scale
+	var freeze_mode := "start" if "--freeze0" in args else ("capture" if "--freeze" in args else "")
+	if freeze_mode == "start":
+		Engine.time_scale = 0.0
 	if "--edges" in args:
 		var ks := World.edges.keys()
 		ks.sort()
@@ -23,6 +28,7 @@ func _ready() -> void:
 			var e: Dictionary = World.edges[k]
 			print("E ", k, " ", int(e.x), int(e.z), int(e.gx), int(e.gz))
 		print("E unlocked=", World.unlocked, " count=", ks.size())
+		Engine.time_scale = prev_time_scale
 		get_tree().quit()
 		return
 	await _wait(1.2)
@@ -154,5 +160,10 @@ func _ready() -> void:
 				var v = main.views.get(o.id, null)
 				print("POS ", o.type, " origin=", o.origin, " node=", (v.node.global_position if v != null else Vector3.ZERO), " z=", ((v.node.global_position.x + v.node.global_position.z) if v != null else -1.0))
 	await _wait(0.8)
+	if freeze_mode == "capture":
+		# نجمّد بعد ما المشهد اكتمل وقبل اللقطة مباشرة.
+		Engine.time_scale = 0.0
+		await get_tree().process_frame
 	await _shot(path)
+	Engine.time_scale = prev_time_scale
 	get_tree().quit()
