@@ -912,8 +912,6 @@ func _ensure_lip() -> Texture2D:
 func _no_contact_shadow(nm: String, origin: Vector2i) -> bool:
 	# أرضية الحظيرة لازم تفضل ترابي نضيف: مفيش ظل تلامس للحظيرة نفسها
 	# ولا لأي أصل واقف جوه خلاياها (ظل الحيوان كان بيترسم فوق الأرضية).
-	if nm == "pen":
-		return true
 	for o in World.objects.values():
 		if o.type != "pen":
 			continue
@@ -921,6 +919,94 @@ func _no_contact_shadow(nm: String, origin: Vector2i) -> bool:
 			if c == origin:
 				return true
 	return false
+
+func _in_any_pen(c: Vector2i) -> bool:
+	for o in World.objects.values():
+		if o.type != "pen":
+			continue
+		for cc in o.cells():
+			if cc == c:
+				return true
+	return false
+
+var _pen_ring: ImageTexture = null
+func _pen_ring_tex() -> ImageTexture:
+	# ظل الحظيرة: حلقة — فاضية في النص (فوق الأرضية الترابي) وغامقة حوالين
+	# الحظيرة على العشب من برّه.
+	if _pen_ring == null:
+		var n := 192
+		var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+		for y in n:
+			for x in n:
+				var u := (float(x) + 0.5) / float(n) * 2.0 - 1.0
+				var v := (float(y) + 0.5) / float(n) * 2.0 - 1.0
+				var dd := sqrt(u * u + v * v)
+				var aa := 0.0
+				if dd > 0.5 and dd < 1.0:
+					aa = sin((dd - 0.5) / 0.5 * PI) * 0.55
+				img.set_pixel(x, y, Color(0, 0, 0, aa))
+		_pen_ring = ImageTexture.create_from_image(img)
+	return _pen_ring
+
+func _add_pen_ring_shadow(center: Vector3, ww: float) -> void:
+	var sz: float = maxf(4.0, ww * 1.7)
+	var sh := MeshInstance3D.new()
+	var pl := PlaneMesh.new()
+	pl.size = Vector2(sz, sz)
+	sh.mesh = pl
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = _pen_ring_tex()
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	m.render_priority = -1
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sh.material_override = m
+	sh.position = Vector3(center.x, 0.012, center.z)
+	sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sh)
+
+func _free_grass_near(from: Vector2i) -> Vector2i:
+	for r in range(1, 9):
+		for dx in range(-r, r + 1):
+			for dz in range(-r, r + 1):
+				if maxi(absi(dx), absi(dz)) != r:
+					continue
+				var c := from + Vector2i(dx, dz)
+				if not World.in_bounds(c):
+					continue
+				if World.object_at(c) != null:
+					continue
+				if _in_any_pen(c):
+					continue
+				if World.terrain_at(c) == World.T.WATER:
+					continue
+				return c
+	return Vector2i(-1, -1)
+
+func evict_animals_from_pens() -> void:
+	# الحيوانات مبتقفش جوه خلايا حظيرة: تتنقل لأقرب خلية عشب برّه،
+	# عشان محدش يشوف حيوان مختفي ورا سبرايت الحظيرة.
+	for o in World.objects.values():
+		if String(ItemDB.def(o.type).get("category", "")) != "animal":
+			continue
+		if not _in_any_pen(o.origin):
+			continue
+		var t := _free_grass_near(o.origin)
+		if t.x < 0:
+			continue
+		World.move_object(o.id, t)
+		var a = views.get(o.id, null)
+		if a != null:
+			if is_instance_valid(a.node):
+				a.node.queue_free()
+			if a.get("shadow", null) != null and is_instance_valid(a.shadow):
+				a.shadow.queue_free()
+			assets.erase(a)
+			views.erase(o.id)
+		_spawn_view(o)
+		print("EVICT ", o.type, " -> ", t)
 
 func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 	var d: Array = ART[nm]
@@ -954,7 +1040,12 @@ func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 		# الإزاحة على الشاشة — الكاميرا orthographic، فالإزاحة دي بتصلّح
 		# المكان والعمق مع بعض ومش بتغيّر حجم الرسمة.
 		s.position += Vector3(PEN_ART_OFFSET, 0.0, PEN_ART_OFFSET)
-	if not nm.begins_with("f_") and not _no_contact_shadow(nm, origin):
+	var shnode = null
+	if nm == "pen":
+		# ظل الحظيرة حلقة حوالينها من برّه، مش فوق أرضيتها
+		var pc := footprint_center(origin, size) + Vector3(PEN_ART_OFFSET, 0.0, PEN_ART_OFFSET)
+		_add_pen_ring_shadow(pc, float(d[1]))
+	elif not nm.begins_with("f_") and not _no_contact_shadow(nm, origin):
 		# ظل تلامس: بلان جراديانت لكل أصل، ابن السبرايت نفسه (ده اللي كان بيترسم فعلاً
 		# في البيلد القديم؛ الـMultiMesh كان بيطلع غير مرئي).
 		# المقاس من عرض الأصل نفسه، والاتجاه ناحية تحت-شمال (النور من فوق يمين).
@@ -969,6 +1060,7 @@ func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 		sh.scale = Vector3(1.5, 1.0, 0.62)
 		sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(sh)
+		shnode = sh
 	if SKIRT.has(nm):
 		# تنورة تراب غير منتظمة تحت المبنى عشان ميبقاش طاير على النجيل
 		var sk := MeshInstance3D.new()
@@ -989,7 +1081,7 @@ func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 		sk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(sk)
 
-	var rec := {"node": s, "name": nm, "origin": origin, "size": size, "img": tex.get_image(), "ww": d[1], "wh": d[1] * h / w, "anchor": a}
+	var rec := {"node": s, "name": nm, "origin": origin, "size": size, "img": tex.get_image(), "ww": d[1], "wh": d[1] * h / w, "anchor": a, "shadow": shnode}
 	assets.append(rec)
 	return rec
 
@@ -1389,6 +1481,7 @@ func _populate() -> void:
 	build_edges()
 	World.bulk_loading = false
 	_build_views()
+	evict_animals_from_pens()
 	_place_nest()
 	print("DBG populate made=", made, " failed=", failed)
 
@@ -1558,6 +1651,9 @@ func on_tap(p: Vector2) -> void:
 	var size: Vector2i = a.size
 	var origin := c - Vector2i((size.x - 1) / 2, (size.y - 1) / 2)
 	var ok := footprint_valid(origin, size, a)
+	if ok and String(ItemDB.def(String(a.get("type_id", ""))).get("category", "")) == "animal" and _in_any_pen(origin):
+		hud.caption.text = "الحيوانات مبتقفش جوه الحظيرة"
+		ok = false
 	cursor.show_cell(origin, size, ok)
 	if ok:
 		World.move_object(a.oid, origin)
