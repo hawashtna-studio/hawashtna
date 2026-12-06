@@ -1,0 +1,895 @@
+{
+ "schema_version": 1,
+ "note": "بيانات عرض الأصول (فن فقط). لا تحتوي أي منطق لعب. texture = مسار الصورة، ww = عرض الأصل بالوحدات العالمية، anchor = نقطة تلامس الأرض كنسبة من الصورة [x, y]، footprint = خلايا الأرض [x, z].",
+ "source": "مستخرجة حرفيًا من جدول ART في scripts/main.gd عند commit f49a2a7",
+ "assets": {
+  "house": {
+   "texture": "res://art/s_house.png",
+   "ww": 4.4,
+   "anchor": [
+    0.5,
+    0.78
+   ],
+   "footprint": [
+    3,
+    2
+   ]
+  },
+  "wall": {
+   "texture": "res://art/s_wall.png",
+   "ww": 2.4,
+   "anchor": [
+    0.5,
+    0.75
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "raakooba": {
+   "texture": "res://art/s_raakooba.png",
+   "ww": 3.0,
+   "anchor": [
+    0.5,
+    0.7
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "mill": {
+   "texture": "res://art/s_mill.png",
+   "ww": 3.2,
+   "anchor": [
+    0.5,
+    0.7304
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "qashlaq": {
+   "texture": "res://art/s_qashlaq.png",
+   "ww": 2.281,
+   "anchor": [
+    0.4993,
+    0.86
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "palm": {
+   "texture": "res://art/s_palm.png",
+   "ww": 3.09,
+   "anchor": [
+    0.5,
+    0.97
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "acacia": {
+   "texture": "res://art/acacia.png",
+   "ww": 5.584,
+   "anchor": [
+    0.5003,
+    0.96
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "sidr": {
+   "texture": "res://art/sidr.png",
+   "ww": 4.234,
+   "anchor": [
+    0.5004,
+    0.96
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "eltayeb": {
+   "texture": "res://art/customers/char_eltayeb.png",
+   "ww": 0.58,
+   "anchor": [
+    0.5,
+    0.97
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "abulqasim": {
+   "texture": "res://art/customers/char_abulqasim.png",
+   "ww": 0.666,
+   "anchor": [
+    0.5,
+    0.97
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "pen": {
+   "texture": "res://art/s_pen.png",
+   "ww": 3.7,
+   "anchor": [
+    0.5,
+    0.95
+   ],
+   "footprint": [
+    3,
+    3
+   ]
+  },
+  "well": {
+   "texture": "res://art/s_well.png",
+   "ww": 1.3,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "boat": {
+   "texture": "res://art/s_boat.png",
+   "ww": 1.5,
+   "anchor": [
+    0.5,
+    0.82
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "char": {
+   "texture": "res://art/s_char.png",
+   "ww": 0.63,
+   "anchor": [
+    0.5,
+    0.97
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "char2": {
+   "texture": "res://art/s_char2.png",
+   "ww": 0.5,
+   "anchor": [
+    0.5018,
+    0.96
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "char3": {
+   "texture": "res://art/s_char3.png",
+   "ww": 0.59,
+   "anchor": [
+    0.5,
+    0.96
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "char4": {
+   "texture": "res://art/s_char4.png",
+   "ww": 0.573,
+   "anchor": [
+    0.5016,
+    0.96
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "chicken": {
+   "texture": "res://art/s_chicken.png",
+   "ww": 0.589,
+   "anchor": [
+    0.5,
+    0.93
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "nest": {
+   "texture": "res://art/s_nest.png",
+   "ww": 0.82,
+   "anchor": [
+    0.5,
+    0.66
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "nest_full": {
+   "texture": "res://art/s_nest_full.png",
+   "ww": 0.82,
+   "anchor": [
+    0.5,
+    0.66
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "e_egg": {
+   "texture": "res://art/s_egg.png",
+   "ww": 0.24,
+   "anchor": [
+    0.5,
+    0.96
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "duck": {
+   "texture": "res://art/s_duck.png",
+   "ww": 0.373,
+   "anchor": [
+    0.4993,
+    0.93
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "goat": {
+   "texture": "res://art/s_goat.png",
+   "ww": 0.52,
+   "anchor": [
+    0.5,
+    0.93
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "ox": {
+   "texture": "res://art/s_ox.png",
+   "ww": 1.11,
+   "anchor": [
+    0.5,
+    0.93
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "camel": {
+   "texture": "res://art/s_camel.png",
+   "ww": 1.44,
+   "anchor": [
+    0.5,
+    0.93
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "zeer": {
+   "texture": "res://art/s_zeer.png",
+   "ww": 0.42,
+   "anchor": [
+    0.5,
+    0.93
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "tractor": {
+   "texture": "res://art/s_tractor.png",
+   "ww": 1.62,
+   "anchor": [
+    0.5,
+    0.8
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "saqiya": {
+   "texture": "res://art/s_saqiya.png",
+   "ww": 2.07,
+   "anchor": [
+    0.5,
+    0.66
+   ],
+   "footprint": [
+    3,
+    3
+   ]
+  },
+  "stall": {
+   "texture": "res://art/s_stall.png",
+   "ww": 1.63,
+   "anchor": [
+    0.5,
+    0.72
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_corn_1": {
+   "texture": "res://art/s_f_corn_1.png",
+   "ww": 2.83,
+   "anchor": [
+    0.5,
+    0.483
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_corn_2": {
+   "texture": "res://art/s_f_corn_2.png",
+   "ww": 2.83,
+   "anchor": [
+    0.5,
+    0.537
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_corn_3": {
+   "texture": "res://art/s_f_corn_3.png",
+   "ww": 2.922,
+   "anchor": [
+    0.5,
+    0.51
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_field_empty": {
+   "texture": "res://art/s_f_field_empty.png",
+   "ww": 2.83,
+   "anchor": [
+    0.5,
+    0.494
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_field_watered": {
+   "texture": "res://art/s_f_field_watered.png",
+   "ww": 2.83,
+   "anchor": [
+    0.5,
+    0.492
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_cane_1": {
+   "texture": "res://art/s_f_cane_1.png",
+   "ww": 2.83,
+   "anchor": [
+    0.5,
+    0.494
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_cane_2": {
+   "texture": "res://art/s_f_cane_2.png",
+   "ww": 2.83,
+   "anchor": [
+    0.5,
+    0.536
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_cane_3": {
+   "texture": "res://art/s_f_cane_3.png",
+   "ww": 2.83,
+   "anchor": [
+    0.5,
+    0.601
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_molokhia_1": {
+   "texture": "res://art/s_f_molokhia_1.png",
+   "ww": 2.83,
+   "anchor": [
+    0.5,
+    0.524
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_molokhia_2": {
+   "texture": "res://art/s_f_molokhia_2.png",
+   "ww": 2.83,
+   "anchor": [
+    0.5,
+    0.528
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_molokhia_3": {
+   "texture": "res://art/s_f_molokhia_3.png",
+   "ww": 2.83,
+   "anchor": [
+    0.5,
+    0.544
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_okra_1": {
+   "texture": "res://art/s_f_okra_1.png",
+   "ww": 2.83,
+   "anchor": [
+    0.5,
+    0.494
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_okra_2": {
+   "texture": "res://art/s_f_okra_2.png",
+   "ww": 2.83,
+   "anchor": [
+    0.5,
+    0.538
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_okra_3": {
+   "texture": "res://art/s_f_okra_3.png",
+   "ww": 2.83,
+   "anchor": [
+    0.5,
+    0.55
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_peanut_1": {
+   "texture": "res://art/s_f_peanut_1.png",
+   "ww": 2.968,
+   "anchor": [
+    0.5006,
+    0.48
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_peanut_2": {
+   "texture": "res://art/s_f_peanut_2.png",
+   "ww": 2.83,
+   "anchor": [
+    0.5,
+    0.503
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "f_peanut_3": {
+   "texture": "res://art/s_f_peanut_3.png",
+   "ww": 2.83,
+   "anchor": [
+    0.5,
+    0.522
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "e_wallz_body": {
+   "texture": "res://art/wall_body_z.png",
+   "ww": 2.4,
+   "anchor": [
+    0.5,
+    0.75
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "e_wallz_end": {
+   "texture": "res://art/wall_end_z.png",
+   "ww": 2.4,
+   "anchor": [
+    0.5,
+    0.75
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "e_wallz_corner": {
+   "texture": "res://art/wall_corner_z.png",
+   "ww": 2.4,
+   "anchor": [
+    0.5,
+    0.75
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "e_wallz_gate": {
+   "texture": "res://art/wall_gate_z.png",
+   "ww": 2.4,
+   "anchor": [
+    0.5,
+    0.75
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "e_bridge": {
+   "texture": "res://art/s_e_bridge.png",
+   "ww": 1.768,
+   "anchor": [
+    0.5,
+    0.615
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "e_fence_corner": {
+   "texture": "res://art/s_e_fence_corner.png",
+   "ww": 2.4,
+   "anchor": [
+    0.518,
+    0.686
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "e_fence_gate": {
+   "texture": "res://art/s_e_fence_gate.png",
+   "ww": 2.4,
+   "anchor": [
+    0.718,
+    0.686
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "e_fence_u": {
+   "texture": "res://art/s_e_fence_u.png",
+   "ww": 2.4,
+   "anchor": [
+    0.718,
+    0.686
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "e_fence_v": {
+   "texture": "res://art/s_e_fence_v.png",
+   "ww": 2.4,
+   "anchor": [
+    0.318,
+    0.686
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "e_wall_corner": {
+   "texture": "res://art/s_e_wall_corner.png",
+   "ww": 2.4,
+   "anchor": [
+    0.518,
+    0.686
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "e_wall_gate": {
+   "texture": "res://art/s_e_wall_gate.png",
+   "ww": 2.4,
+   "anchor": [
+    0.718,
+    0.686
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "e_wall_u": {
+   "texture": "res://art/s_e_wall_u.png",
+   "ww": 2.4,
+   "anchor": [
+    0.718,
+    0.686
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "e_wall_v": {
+   "texture": "res://art/s_e_wall_v.png",
+   "ww": 2.4,
+   "anchor": [
+    0.318,
+    0.686
+   ],
+   "footprint": [
+    1,
+    1
+   ]
+  },
+  "cane1": {
+   "texture": "res://art/s_cane1.png",
+   "ww": 2.86,
+   "anchor": [
+    0.5,
+    0.72
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "cane2": {
+   "texture": "res://art/s_cane2.png",
+   "ww": 2.86,
+   "anchor": [
+    0.5,
+    0.72
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "cane3": {
+   "texture": "res://art/s_cane3.png",
+   "ww": 2.86,
+   "anchor": [
+    0.5,
+    0.72
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "corn": {
+   "texture": "res://art/s_corn.png",
+   "ww": 2.86,
+   "anchor": [
+    0.5,
+    0.72
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "corn1": {
+   "texture": "res://art/s_corn1.png",
+   "ww": 2.86,
+   "anchor": [
+    0.5,
+    0.72
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "corn2": {
+   "texture": "res://art/s_corn2.png",
+   "ww": 2.86,
+   "anchor": [
+    0.5,
+    0.72
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "molokhia1": {
+   "texture": "res://art/s_molokhia1.png",
+   "ww": 2.86,
+   "anchor": [
+    0.5,
+    0.72
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "molokhia2": {
+   "texture": "res://art/s_molokhia2.png",
+   "ww": 2.86,
+   "anchor": [
+    0.5,
+    0.72
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "molokhia3": {
+   "texture": "res://art/s_molokhia3.png",
+   "ww": 2.86,
+   "anchor": [
+    0.5,
+    0.72
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "okra1": {
+   "texture": "res://art/s_okra1.png",
+   "ww": 2.86,
+   "anchor": [
+    0.5,
+    0.72
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "okra2": {
+   "texture": "res://art/s_okra2.png",
+   "ww": 2.86,
+   "anchor": [
+    0.5,
+    0.72
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "okra3": {
+   "texture": "res://art/s_okra3.png",
+   "ww": 2.86,
+   "anchor": [
+    0.5,
+    0.72
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "peanut1": {
+   "texture": "res://art/s_peanut1.png",
+   "ww": 2.86,
+   "anchor": [
+    0.5,
+    0.72
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "peanut2": {
+   "texture": "res://art/s_peanut2.png",
+   "ww": 2.86,
+   "anchor": [
+    0.5,
+    0.72
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  },
+  "peanut3": {
+   "texture": "res://art/s_peanut3.png",
+   "ww": 2.86,
+   "anchor": [
+    0.5,
+    0.72
+   ],
+   "footprint": [
+    2,
+    2
+   ]
+  }
+ }
+}

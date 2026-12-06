@@ -20,6 +20,7 @@
 """
 
 import argparse
+import json
 import difflib
 import os
 import re
@@ -47,19 +48,21 @@ def norm(s):
 
 
 def parse_art(project):
-    """يقرا قاموس ART من scripts/main.gd: name -> [texture, ww, anchor, footprint]."""
-    path = os.path.join(project, 'scripts', 'main.gd')
-    src = open(path, encoding='utf-8').read()
+    """يقرا بيانات الفن من data/art.json (Phase 2: الفن خرج من الكود).
+    بيرجع name -> {'tex','ww','anchor','footprint'} بنفس الشكل القديم."""
+    path = os.path.join(project, 'data', 'art.json')
+    if not os.path.exists(path):
+        raise SystemExit('data/art.json مش موجود — بيانات الفن بقت هناك مش في main.gd')
+    with open(path, encoding='utf-8') as fh:
+        doc = json.load(fh)
+    assets = doc.get('assets', {})
     out = {}
-    for m in re.finditer(
-            r'"([a-z0-9_]+)":\s*\[\s*"res://(art/[^"]+)"\s*,\s*([0-9.]+)\s*,\s*'
-            r'Vector2\(\s*([0-9.]+)\s*,\s*([0-9.]+)\s*\)\s*,\s*'
-            r'Vector2i\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*\]', src):
-        out[m.group(1)] = {
-            'tex': m.group(2),
-            'ww': float(m.group(3)),
-            'anchor': (float(m.group(4)), float(m.group(5))),
-            'footprint': (int(m.group(6)), int(m.group(7))),
+    for name, e in assets.items():
+        out[name] = {
+            'tex': e['texture'],
+            'ww': float(e['ww']),
+            'anchor': (float(e['anchor'][0]), float(e['anchor'][1])),
+            'footprint': (int(e['footprint'][0]), int(e['footprint'][1])),
         }
     return out
 
