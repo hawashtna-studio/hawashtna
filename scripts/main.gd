@@ -817,7 +817,7 @@ var _sh_mat: StandardMaterial3D
 func _shadow_mat() -> StandardMaterial3D:
 	if _sh_mat == null:
 		var g := Gradient.new()
-		g.set_color(0, Color(0, 0, 0, 0.78))
+		g.set_color(0, Color(0, 0, 0, 0.30))
 		g.set_color(1, Color(0, 0, 0, 0.0))
 		g.set_offset(0, 0.22)
 		var gt := GradientTexture2D.new()
@@ -909,6 +909,15 @@ func _ensure_lip() -> Texture2D:
 		lip_tex = load("res://art/tiles/s_field_lip.png")
 	return lip_tex
 
+const SHADOW_NAMES := ["house", "palm", "acacia", "sidr", "qashlaq"]
+
+func _want_shadow(nm: String) -> bool:
+	# ظل التلامس للأجسام الكبيرة بس: البيت، النخل، الشجر، الكوخ، والحيوانات.
+	# قطع السور/الحيطة المتكررة (e_*) ملهاش ظل: ظلالها كانت بتتجمع شرايط سودا تحت السور.
+	if SHADOW_NAMES.has(nm):
+		return true
+	return String(ItemDB.def(nm).get("category", "")) == "animal"
+
 func _no_contact_shadow(nm: String, origin: Vector2i) -> bool:
 	# أرضية الحظيرة لازم تفضل ترابي نضيف: مفيش ظل تلامس للحظيرة نفسها
 	# ولا لأي أصل واقف جوه خلاياها (ظل الحيوان كان بيترسم فوق الأرضية).
@@ -943,7 +952,7 @@ func _pen_ring_tex() -> ImageTexture:
 				var dd := sqrt(u * u + v * v)
 				var aa := 0.0
 				if dd > 0.5 and dd < 1.0:
-					aa = sin((dd - 0.5) / 0.5 * PI) * 0.55
+					aa = sin((dd - 0.5) / 0.5 * PI) * 0.30
 				img.set_pixel(x, y, Color(0, 0, 0, aa))
 		_pen_ring = ImageTexture.create_from_image(img)
 	return _pen_ring
@@ -1072,7 +1081,7 @@ func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 		# ظل الحظيرة حلقة حوالينها من برّه، مش فوق أرضيتها
 		var pc := footprint_center(origin, size) + Vector3(PEN_ART_OFFSET, 0.0, PEN_ART_OFFSET)
 		_add_pen_ring_shadow(pc, float(d[1]))
-	elif not nm.begins_with("f_") and not _no_contact_shadow(nm, origin):
+	elif _want_shadow(nm) and not _no_contact_shadow(nm, origin):
 		# ظل تلامس: بلان جراديانت لكل أصل، ابن السبرايت نفسه (ده اللي كان بيترسم فعلاً
 		# في البيلد القديم؛ الـMultiMesh كان بيطلع غير مرئي).
 		# المقاس من عرض الأصل نفسه، والاتجاه ناحية تحت-شمال (النور من فوق يمين).

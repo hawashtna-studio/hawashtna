@@ -1,13 +1,13 @@
 shader_type canvas_item;
 uniform sampler2D scr : hint_screen_texture, filter_linear_mipmap;
 uniform vec3 warm = vec3(1.09, 1.0, 0.87);
-uniform float vignette = 0.46;
-uniform float blur_max = 2.2;
-uniform float focus_band = 0.28;
+uniform float vignette = 0.18;
+uniform float blur_max = 1.1;
+uniform float focus_band = 0.34;
 void fragment(){
   vec2 uv = SCREEN_UV;
   float d = abs(uv.y - 0.52);
-  float k = smoothstep(focus_band, 0.62, d);
+  float k = smoothstep(focus_band, 0.52, d);
   vec2 px = SCREEN_PIXEL_SIZE * blur_max * k;
   vec3 c = textureLod(scr, uv, 0.0).rgb * 0.28;
   c += textureLod(scr, uv + vec2(px.x, 0.0) * 1.5, 0.0).rgb * 0.12;
