@@ -1034,17 +1034,19 @@ func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 	# قاعدة كل أصل بتنزل على آخر بكسل معتم فيه، عشان الأرض متقصّهوش بخط أفقي.
 	# الإزاحة على محور النظر بتحافظ على مكانه على الشاشة بالظبط (كاميرا orthographic).
 	var koff := 0.0
+	var dypx := 0.0   # نفس إزاحة koff لكن بالبكسل على الشاشة (بدل تحريك النود في العمق)
 	if nm == "pen":
 		koff = PEN_ART_OFFSET
 	elif not nm.begins_with("f_") and not nm.begins_with("nest"):
 		var bot := _content_bottom(tex)
 		if bot > a.y:
 			koff = (bot - a.y) * (float(d[1]) * h / w) / CAM_UP_PER_UNIT
+			dypx = (bot - a.y) * h
 			a = Vector2(a.x, bot)
 	s.centered = true
 	s.flip_h = flip
-	s.offset = Vector2((0.5 - a.x) * w, (a.y - 0.5) * h)
-	s.position = footprint_center(origin, size) + Vector3(koff, 0.0, koff)
+	s.offset = Vector2((0.5 - a.x) * w, (a.y - 0.5) * h - dypx)
+	s.position = footprint_center(origin, size) + (Vector3(koff, 0.0, koff) if dypx == 0.0 else Vector3.ZERO)
 	if nm.begins_with("f_"):
 		# الحقل صورة ماسة مسطحة واقفة كـbillboard: نصها السفلي كان بيتقص تحت الأرض. نرسمه بدون اختبار عمق وقبل باقي الأجسام.
 		s.no_depth_test = true
