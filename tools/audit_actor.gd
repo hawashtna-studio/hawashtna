@@ -107,6 +107,15 @@ func _ready() -> void:
 		if not magenta:
 			await _wait(0.3)
 			await _shot("%s_%d_%d_a2.png" % [prefix, c.x, c.y])
+		var inv: Transform3D = main.iso_camera.cam.global_transform.affine_inverse()
+		var ad: float = (inv * _w0.global_position).z
+		var near := ""
+		for a in main.assets:
+			if a.get("node") != null:
+				var d2: float = (inv * a.node.global_position).z
+				if absf(d2 - ad) < 4.0:
+					near += "%s:%.3f " % [String(a.get("name", "")), d2]
+		print("AUDITDEPTH %d,%d actor=%.3f near=%s" % [c.x, c.y, ad, near])
 		var r: Rect2 = _act.screen_rect(main.iso_camera.cam)
 		print("AUDITR %d,%d %.1f %.1f %.1f %.1f" % [c.x, c.y, r.position.x, r.position.y, r.size.x, r.size.y])
 		_w0.visible = false

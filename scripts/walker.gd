@@ -32,6 +32,17 @@ func setup(m, id: String, start: Vector2i) -> void:
 func _exit_tree() -> void:
 	_alive = false
 
+## قاعدة عامة: أي أكتور واقف جوه أرضية مبنى مايتّرسِمش خالص (زي Hay Day).
+func _process(_d: float) -> void:
+	if actor == null:
+		return
+	var o := World.object_at(World.world_to_cell(global_position))
+	var inside := o != null and String(ItemDB.def(o.type).get("category", "")) == "building"
+	if actor.visible == inside:
+		actor.visible = not inside
+		if _sh != null:
+			_sh.visible = not inside
+
 func _on_order(o: Dictionary) -> void:
 	if actor and String(o.get("customer", "")) == type_id:
 		actor.play_once("celebrate")
@@ -93,6 +104,7 @@ func _make_sprite(tex: Texture2D, ww: float, anchor) -> Sprite3D:
 	return s
 
 var _sh_mat_w: StandardMaterial3D
+var _sh: MeshInstance3D
 func _shadow_material() -> StandardMaterial3D:
 	if _sh_mat_w == null:
 		var g := Gradient.new()
@@ -127,4 +139,5 @@ func _add_walker_shadow() -> void:
 	sh.rotation_degrees.y = 45.0
 	sh.position = Vector3(-0.10, 0.014, 0.10)
 	sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_sh = sh
 	add_child(sh)
