@@ -21,9 +21,12 @@ func _freeze_pose() -> void:
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	var prefix := "/tmp/fz/aa"
+	var magenta := false
 	for i in range(args.size()):
 		if args[i] == "--auditactor" and i + 1 < args.size():
 			prefix = args[i + 1]
+		if args[i] == "--magenta":
+			magenta = true
 	print("AUDIT start prefix=", prefix)
 	await _wait(1.2)
 	var mgr = main.walkers_mgr
@@ -57,6 +60,24 @@ func _ready() -> void:
 		var iso = main.iso_camera
 		if iso.position.distance_to(iso.target_pos) < 0.002 and absf(iso.cam.size - iso.target_size) < 0.002:
 			break
+	if magenta:
+		var t: Texture2D = _act.sprite.sprite_frames.get_frame_texture(_act.sprite.animation, 0)
+		var img := t.get_image()
+		img.convert(Image.FORMAT_RGBA8)
+		for yy in img.get_height():
+			for xx in img.get_width():
+				var cc := img.get_pixel(xx, yy)
+				img.set_pixel(xx, yy, Color(1, 0, 1, cc.a))
+		var mtex := ImageTexture.create_from_image(img)
+		var nsf := SpriteFrames.new()
+		nsf.add_animation("mag")
+		nsf.set_animation_loop("mag", false)
+		nsf.add_frame("mag", mtex)
+		_act.sprite.sprite_frames = nsf
+		_act.sprite.play("mag")
+		_act.sprite.stop()
+		_act.sprite.frame = 0
+		print("AUDIT magenta on")
 	main.iso_camera.set_process(false)
 	main.iso_camera.set_physics_process(false)
 	print("AUDIT cam frames=", n, " pos=", main.iso_camera.position, " size=", main.iso_camera.cam.size)
@@ -83,15 +104,17 @@ func _ready() -> void:
 		_w0.visible = true
 		await _wait(0.3)
 		await _shot("%s_%d_%d_a1.png" % [prefix, c.x, c.y])
-		await _wait(0.3)
-		await _shot("%s_%d_%d_a2.png" % [prefix, c.x, c.y])
+		if not magenta:
+			await _wait(0.3)
+			await _shot("%s_%d_%d_a2.png" % [prefix, c.x, c.y])
 		var r: Rect2 = _act.screen_rect(main.iso_camera.cam)
 		print("AUDITR %d,%d %.1f %.1f %.1f %.1f" % [c.x, c.y, r.position.x, r.position.y, r.size.x, r.size.y])
 		_w0.visible = false
 		await _wait(0.3)
 		await _shot("%s_%d_%d_b1.png" % [prefix, c.x, c.y])
-		await _wait(0.3)
-		await _shot("%s_%d_%d_b2.png" % [prefix, c.x, c.y])
+		if not magenta:
+			await _wait(0.3)
+			await _shot("%s_%d_%d_b2.png" % [prefix, c.x, c.y])
 		var occ := ""
 		for o in World.objects.values():
 			var s2: Vector2i = o.size()
