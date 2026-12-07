@@ -39,11 +39,29 @@ var hud
 var ui_root: CanvasLayer = null
 var ui_svp_ref: SubViewport = null
 
+## شاشة التحميل: خطوات البناء الفعلية (كل خطوة بتزيد الشريط لما شغلها يخلص)
+const LOAD_STEPS := 9
+var loading: Node = null
+var _load_done := 0
+
+func _load_step() -> void:
+	_load_done += 1
+	if loading != null:
+		loading.set_progress(_load_done, LOAD_STEPS)
+	await get_tree().process_frame
+
 func _ready() -> void:
+	# شاشة التحميل بتظهر قبل أي شغل تقيل، وبتتحدّث مع كل خطوة حقيقية
+	loading = preload("res://scripts/loading.gd").new()
+	add_child(loading)
+	await get_tree().process_frame
+	await get_tree().process_frame
 	_setup_environment()
+	await _load_step()
 	_build_ground()
 	_build_ground_mottle()
 	_build_ground_glow()
+	await _load_step()
 	iso_camera = preload("res://scripts/iso_camera.gd").new()
 	iso_camera.map_size = Vector2(MAP_W, MAP_H) * CELL
 	add_child(iso_camera)
@@ -60,6 +78,7 @@ func _ready() -> void:
 	cr.material = pm_
 	post.add_child(cr)
 	add_child(post)
+	await _load_step()
 	# الواجهة بتترسم جوه SubViewport ويتعاد رسمها بس لما حاجة تتغير
 	# (كل حرف عربي = draw call لوحده، فكده الواجهة بتكلف draw call واحد في الفريم)
 	var ui_svp := SubViewport.new()
@@ -83,11 +102,13 @@ func _ready() -> void:
 	hud.main_ref = self
 	hud.svp = ui_svp
 	ui_svp.add_child(hud)
+	await _load_step()
 	iso_camera.ignore_rect_provider = Callable(hud, "get_button_rect")
 	iso_camera.ui_hit_provider = Callable(hud, "ui_hit")
 	iso_camera.tapped.connect(on_tap)
 	hud.on_buy(_on_buy)
 	_connect_world()
+	await _load_step()
 	World.shore_check = func(c: Vector2i) -> bool:
 		var t: String = String(terrain.get(c, ""))
 		return t.begins_with("sand") or t in WATER_TILES
@@ -96,6 +117,7 @@ func _ready() -> void:
 	Orders.new_game()
 	Farm.new_game()
 	Quests.new_game()
+	await _load_step()
 	if OS.get_environment("HAW_FRESH") == "" and SaveSystem.load_game():
 		_sync_terrain()
 		_build_views()
@@ -103,10 +125,18 @@ func _ready() -> void:
 		rebuild_net()
 	else:
 		_populate()
+	await _load_step()
 	walkers_mgr = preload("res://scripts/walker_manager.gd").new()
 	add_child(walkers_mgr)
 	walkers_mgr.respawn()
+	await _load_step()
 	_review_view()
+	await _load_step()
+	# البناء خلص: نشيل شاشة التحميل بعد كادر كامل عشان آخر تحديث يبان
+	await get_tree().process_frame
+	if loading != null:
+		loading.queue_free()
+		loading = null
 	if "--shadowcheck" in OS.get_cmdline_user_args():
 		var sh = preload("res://scripts/shadowcheck.gd").new()
 		sh.main = self
