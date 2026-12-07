@@ -1,0 +1,69 @@
+{
+  "character": "Hawashtna farmer (char)",
+  "cell": {
+    "w": 56,
+    "h": 80
+  },
+  "anchor": "bottom-centre; the bottom row of every cell is the ground line",
+  "figure_height_px": 48,
+  "fps": 4,
+  "clips": {
+    "idle": {
+      "frames": 8,
+      "duration_s": 2.0,
+      "loop": true,
+      "desc": "breathing idle loop",
+      "cell": [
+        56,
+        80
+      ],
+      "files": "idle_01.png ... idle_08.png",
+      "strip": "idle_strip_48px.png"
+    },
+    "walk": {
+      "frames": 8,
+      "duration_s": 2.0,
+      "loop": true,
+      "desc": "walk in place, fixed camera",
+      "cell": [
+        56,
+        80
+      ],
+      "files": "walk_01.png ... walk_08.png",
+      "strip": "walk_strip_48px.png"
+    },
+    "jump": {
+      "frames": 8,
+      "duration_s": 2.0,
+      "loop": false,
+      "desc": "single jump, one-shot, frames 4-7 airborne",
+      "cell": [
+        56,
+        80
+      ],
+      "files": "jump_01.png ... jump_08.png",
+      "strip": "jump_strip_48px.png"
+    },
+    "harvest": {
+      "frames": 8,
+      "duration_s": 2.0,
+      "loop": true,
+      "desc": "work loop: bend, pick leaves, stand back up",
+      "cell": [
+        56,
+        80
+      ],
+      "files": "harvest_01.png ... harvest_08.png",
+      "strip": "harvest_strip_48px.png"
+    }
+  },
+  "figure_height_px_actual": 48.4,
+  "note": "Each clip is 8 frames at 4 fps = 2.0 s. Ground frames put the sandal soles on the bottom row of the cell (row 79). Jump frames 4-7 are airborne: soles 3, 9, 19 and 6 px above the bottom row.",
+  "source_masters": "/downloads/hw_char2/<clip>/<clip>_01..08.png (384x384 cells, figure 344 px tall) - use these if the game ever needs a bigger size",
+  "clip_order": [
+    "idle",
+    "walk",
+    "jump",
+    "harvest"
+  ]
+}
