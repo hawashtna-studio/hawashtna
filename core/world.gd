@@ -24,6 +24,7 @@ var unlocked := START_RECT
 var expansion_step := 0
 var net := {"road": {}, "canal": {}, "bridge": {}}
 var edges: Dictionary = {}
+var reserved: Dictionary = {}   # خلايا محجوزة (حلقة السور): مفيش أصل بيتحط عليها
 var bulk_loading := false   # true أثناء وضع الأوبجكتس الابتدائية (Quests تتجاهلها)
 var _next_id := 1
 
@@ -41,6 +42,7 @@ func reset() -> void:
 	for k in net:
 		net[k].clear()
 	edges.clear()
+	reserved.clear()
 
 # ---------- إحداثيات ----------
 func cell_to_world(c: Vector2i) -> Vector3:
@@ -154,6 +156,8 @@ func can_place(type: String, origin: Vector2i, ignore_id: int = -1) -> bool:
 				if t != T.WATER:
 					return false
 			elif t == T.WATER or t == T.LEGACY_BLOCK:
+				return false
+			if reserved.has(c):
 				return false
 			if occupied.has(c) and occupied[c] != ignore_id:
 				return false

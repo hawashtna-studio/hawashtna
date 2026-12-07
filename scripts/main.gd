@@ -1134,6 +1134,13 @@ func build_yard_walls(kind: String) -> void:
 	var x1 := r.end.x + 1
 	var z0 := r.position.y - 1
 	var z1 := r.end.y + 1
+	# خلايا خط السور بتحجز نفسها، عشان مفيش أصل يتقاطع معاه — نفس المصدر للاعب والأصول المزروعة
+	for x in range(x0, x1 + 1):
+		World.reserved[Vector2i(x, z0)] = true
+		World.reserved[Vector2i(x, z1)] = true
+	for z in range(z0, z1 + 1):
+		World.reserved[Vector2i(x0, z)] = true
+		World.reserved[Vector2i(x1, z)] = true
 	for x in range(x0 + 1, x1):
 		_fence_cell(kind, Vector2i(x, z0), "x", x == 9)
 		_fence_cell(kind, Vector2i(x, z1), "x", x == 9)
@@ -1147,6 +1154,7 @@ func build_yard_walls(kind: String) -> void:
 
 func refit_fence() -> void:
 	World.edges.clear()
+	World.reserved.clear()
 	build_yard_walls(fence_kind)
 	clear_edges()
 	build_edges()
@@ -1478,7 +1486,7 @@ func _populate() -> void:
 	var made := 0
 	var failed := []
 	for e in L:
-		var o = World.add_object(e[0], Vector2i(e[1], e[2]), {}, false)
+		var o = World.add_object(e[0], Vector2i(e[1], e[2]), {}, true)
 		if o == null:
 			failed.append(e)
 		else:
@@ -1486,7 +1494,7 @@ func _populate() -> void:
 	var kinds := [["corn", "okra", "peanut"], ["molokhia", "cane", "corn"]]
 	var fi := 0
 	for fpos in [Vector2i(6, 9), Vector2i(9, 9), Vector2i(12, 9)]:
-		var o = World.add_object("field", fpos, {}, false)
+		var o = World.add_object("field", fpos, {}, true)
 		if o == null:
 			failed.append(["field", fpos.x, fpos.y])
 			continue
