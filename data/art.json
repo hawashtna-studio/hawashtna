@@ -665,7 +665,7 @@
   },
   "e_wall_corner": {
    "texture": "res://art/s_e_wall_corner.png",
-   "ww": 2.4,
+   "ww": 3.24,
    "anchor": [
     0.518,
     0.686
@@ -677,7 +677,7 @@
   },
   "e_wall_gate": {
    "texture": "res://art/s_e_wall_gate.png",
-   "ww": 2.4,
+   "ww": 2.98,
    "anchor": [
     0.718,
     0.686
@@ -689,7 +689,7 @@
   },
   "e_wall_u": {
    "texture": "res://art/s_e_wall_u.png",
-   "ww": 2.4,
+   "ww": 2.98,
    "anchor": [
     0.718,
     0.686
@@ -701,7 +701,7 @@
   },
   "e_wall_v": {
    "texture": "res://art/s_e_wall_v.png",
-   "ww": 2.4,
+   "ww": 2.98,
    "anchor": [
     0.318,
     0.686
