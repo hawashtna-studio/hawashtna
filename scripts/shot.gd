@@ -16,6 +16,12 @@ func _ready() -> void:
 			size = float(args[i + 1])
 		elif args[i] == "--nohud":
 			show_hud = false
+	if "--det" in args:
+		# حتمية للاختبار: بذرة ثابتة + تجميد الوقت من أول فريم (shot.gd بس، اللعبة العادية ما بتتأثرش)
+		seed(20241207)
+		for _k in 3:
+			await get_tree().process_frame
+		Engine.time_scale = 0.0
 	if "--edges" in args:
 		var ks := World.edges.keys()
 		ks.sort()
@@ -150,5 +156,11 @@ func _ready() -> void:
 				var v = main.views.get(o.id, null)
 				print("POS ", o.type, " origin=", o.origin, " node=", (v.node.global_position if v != null else Vector3.ZERO), " z=", ((v.node.global_position.x + v.node.global_position.z) if v != null else -1.0))
 	await _wait(0.8)
+	if "--freeze" in args:
+		# تجميد الوقت لحظة التصوير بس (زي ما اتفق في 04_saqiya)، والقيمة بترجع دايماً
+		Engine.time_scale = 0.0
+		await get_tree().process_frame
+		await get_tree().process_frame
 	await _shot(path)
+	Engine.time_scale = 1.0
 	get_tree().quit()
