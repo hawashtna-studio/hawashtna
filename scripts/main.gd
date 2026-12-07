@@ -180,6 +180,10 @@ func _ready() -> void:
 		var gsh = preload("res://tools/gateshot.gd").new()
 		gsh.main = self
 		add_child(gsh)
+	elif "--eprobe" in OS.get_cmdline_user_args():
+		var epr = preload("res://tools/edge_probe.gd").new()
+		epr.main = self
+		add_child(epr)
 	elif "--wideshot" in OS.get_cmdline_user_args():
 		var ws = preload("res://scripts/wideshot.gd").new()
 		ws.main = self
@@ -889,9 +893,9 @@ func _want_shadow(nm: String) -> bool:
 	# ظل تلامس لكل أصل واقف على الأرض. المستثنى بس:
 	# قطع السور/الحيطة المتكررة (e_*) — ظلالها كانت بتتجمع شرايط سودا تحت السور —
 	# وبلاطات الحقول (f_*) لأنها مسطحة على الأرض أصلًا.
-	if nm.begins_with("e_") or nm.begins_with("f_"):
-		return false
-	return true
+	if nm.begins_with("f_"):
+		return false      # الحقول تفضل مستثناة مؤقتًا
+	return true           # e_* ترجع تأخد ظل
 
 func _no_contact_shadow(nm: String, origin: Vector2i) -> bool:
 	# أرضية الحظيرة لازم تفضل ترابي نضيف: مفيش ظل تلامس للحظيرة نفسها
@@ -1054,14 +1058,23 @@ func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 		# ظل تلامس: بلان جراديانت لكل أصل، ابن السبرايت نفسه (ده اللي كان بيترسم فعلاً
 		# في البيلد القديم؛ الـMultiMesh كان بيطلع غير مرئي).
 		# المقاس من عرض الأصل نفسه، والاتجاه ناحية تحت-شمال (النور من فوق يمين).
-		var r: float = maxf(0.30, float(d[1]) * 0.62)
+		var r: float = maxf(0.30, float(d[1]) * (0.34 if nm.begins_with("e_") else 0.62))
 		var sh := MeshInstance3D.new()
 		var pl := PlaneMesh.new()
 		pl.size = Vector2(r * 2.0, r * 2.0)
 		sh.mesh = pl
 		sh.material_override = _shadow_mat()
 		var sc0 := footprint_center(origin, size)
-		sh.position = Vector3(sc0.x + r * 0.45, 0.012, sc0.z + r * 0.32)
+		# القطعة قاعدة على حرف الخلية مش على مركزها، فالظل يتزحزح نص خلية على الحرف
+		var eoff := Vector3.ZERO
+		if nm.begins_with("e_"):
+			if nm.ends_with("_corner"):
+				eoff = Vector3(-0.5, 0, -0.5) * CELL
+			elif nm.ends_with("_u") or nm.ends_with("_gate") or nm.ends_with("_body") or nm.ends_with("_end"):
+				eoff = Vector3(0, 0, -0.5) * CELL
+			else:
+				eoff = Vector3(-0.5, 0, 0) * CELL
+		sh.position = Vector3(sc0.x + eoff.x + r * 0.45, 0.012, sc0.z + eoff.z + r * 0.32)
 		sh.scale = Vector3(1.5, 1.0, 0.62)
 		sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(sh)
