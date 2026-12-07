@@ -100,5 +100,146 @@
     "loop": false
    }
   }
+ },
+ "char2": {
+  "texture": "char2_atlas.png",
+  "frame": [
+   56,
+   80
+  ],
+  "columns": 8,
+  "pixel_size": 0.030755,
+  "anchor": [
+   0.5,
+   0.994
+  ],
+  "clips": {
+   "idle_down": {
+    "start": 0,
+    "frames": 8,
+    "fps": 4,
+    "loop": true
+   },
+   "walk_down": {
+    "start": 8,
+    "frames": 8,
+    "fps": 4,
+    "loop": true
+   },
+   "jump_down": {
+    "start": 16,
+    "frames": 8,
+    "fps": 4,
+    "loop": false
+   },
+   "water_down": {
+    "start": 24,
+    "frames": 8,
+    "fps": 4,
+    "loop": true
+   },
+   "work_down": {
+    "start": 24,
+    "frames": 8,
+    "fps": 4,
+    "loop": true
+   },
+   "celebrate_down": {
+    "start": 16,
+    "frames": 8,
+    "fps": 4,
+    "loop": false
+   }
+  }
+ },
+ "eltayeb": {
+  "texture": "eltayeb_atlas.png",
+  "frame": [
+   56,
+   80
+  ],
+  "columns": 8,
+  "pixel_size": 0.030755,
+  "anchor": [
+   0.5,
+   0.994
+  ],
+  "clips": {
+   "idle_down": {
+    "start": 0,
+    "frames": 8,
+    "fps": 4,
+    "loop": true
+   },
+   "walk_down": {
+    "start": 8,
+    "frames": 8,
+    "fps": 4,
+    "loop": true
+   },
+   "jump_down": {
+    "start": 16,
+    "frames": 8,
+    "fps": 4,
+    "loop": false
+   },
+   "work_down": {
+    "start": 24,
+    "frames": 8,
+    "fps": 4,
+    "loop": true
+   },
+   "celebrate_down": {
+    "start": 16,
+    "frames": 8,
+    "fps": 4,
+    "loop": false
+   }
+  }
+ },
+ "abulqasim": {
+  "texture": "abulqasim_atlas.png",
+  "frame": [
+   56,
+   80
+  ],
+  "columns": 8,
+  "pixel_size": 0.030755,
+  "anchor": [
+   0.5,
+   0.994
+  ],
+  "clips": {
+   "idle_down": {
+    "start": 0,
+    "frames": 8,
+    "fps": 4,
+    "loop": true
+   },
+   "walk_down": {
+    "start": 8,
+    "frames": 8,
+    "fps": 4,
+    "loop": true
+   },
+   "jump_down": {
+    "start": 16,
+    "frames": 8,
+    "fps": 4,
+    "loop": false
+   },
+   "work_down": {
+    "start": 24,
+    "frames": 8,
+    "fps": 4,
+    "loop": true
+   },
+   "celebrate_down": {
+    "start": 16,
+    "frames": 8,
+    "fps": 4,
+    "loop": false
+   }
+  }
  }
 }

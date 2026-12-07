@@ -2,7 +2,7 @@ extends Node3D
 ## شخصيات القرية بتتمشى على الشبكة (AStarGrid2D): بتتجنب الأوبجكتس والأرض المقفولة،
 ## وبتفضّل أرض DIRT (الطرق) وبتروح بجنب الحقول اللي فيها محاصيل.
 const WalkerC := preload("res://scripts/walker.gd")
-const IDS := ["char", "char", "char", "char"]
+const IDS := ["char", "char2", "eltayeb", "abulqasim"]
 var astar := AStarGrid2D.new()
 var walkers: Array = []
 var _dirty := true

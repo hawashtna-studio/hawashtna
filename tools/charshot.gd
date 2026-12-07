@@ -11,6 +11,7 @@ func _ready() -> void:
 	var size := 5.0
 	var clip := ""
 	var at := Vector2i(6, 8)
+	var ids: PackedStringArray = PackedStringArray(["char"])
 	for i in range(args.size()):
 		if args[i] == "--gout" and i + 1 < args.size():
 			path = args[i + 1]
@@ -21,6 +22,8 @@ func _ready() -> void:
 			size = float(args[i + 1])
 		elif args[i] == "--clip" and i + 1 < args.size():
 			clip = args[i + 1]
+		elif args[i] == "--ids" and i + 1 < args.size():
+			ids = args[i + 1].split(",")
 		elif args[i] == "--at" and i + 1 < args.size():
 			var q: PackedStringArray = args[i + 1].split(",")
 			at = Vector2i(int(q[0]), int(q[1]))
@@ -38,18 +41,21 @@ func _ready() -> void:
 		main.walkers_mgr.walkers.clear()
 		await _wait(0.3)
 	var made := []
-	for k in states.size():
+	var list: Array = states if ids.size() == 1 else Array(ids)
+	for k in list.size():
+		var aid: String = ids[0] if ids.size() == 1 else ids[k]
 		var a = ActorC.new()
 		main.add_child(a)
-		if not a.setup("char"):
-			print("CHAR setup FAILED for char")
+		if not a.setup(aid):
+			print("CHAR setup FAILED for ", aid)
 			break
-		a.position = World.cell_to_world(at + Vector2i(k * 1, 0))
-		if states[k] == "jump":
+		a.position = World.cell_to_world(at + Vector2i(k * 2, 0))
+		var cl: String = states[0] if states.size() > 0 else "idle"
+		if cl == "jump":
 			a.play_once("jump")
 		else:
-			a.set_base(states[k])
-		made.append([states[k], a])
+			a.set_base(cl)
+		made.append([aid + ":" + cl, a])
 	main.iso_camera.target_pos = cam
 	main.iso_camera.target_size = size
 	var n := 0
