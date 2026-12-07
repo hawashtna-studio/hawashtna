@@ -180,6 +180,10 @@ func _ready() -> void:
 		var gsh = preload("res://tools/gateshot.gd").new()
 		gsh.main = self
 		add_child(gsh)
+	elif "--occprobe" in OS.get_cmdline_user_args():
+		var ocp = preload("res://tools/occ_probe.gd").new()
+		ocp.main = self
+		add_child(ocp)
 	elif "--eprobe" in OS.get_cmdline_user_args():
 		var epr = preload("res://tools/edge_probe.gd").new()
 		epr.main = self
