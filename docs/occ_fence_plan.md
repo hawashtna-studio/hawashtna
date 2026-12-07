@@ -10,6 +10,10 @@
 - `occ-fence-item` بيعمل: `World.reserved` + `can_place` بيرفضها + حلقة السور محجوزة + `_populate` بـ`check = true`.
   القياس: `made=19 failed=[]` قبل، و`made=15 failed=[acacia(12,6), stall(13,12), eltayeb(13,10), field(12,9)]` بعد.
 
+## قرار البوابة (2026-12-07 3:53)
+البوابة أيتم لوحدها footprint 1×1، وفتحة الطريق تبقى خلية محجوزة بالبوابة مش فراغ في السور.
+أي قطعة ظاهرة على الحلقة لازم تبقى أصل بخلايا محجوزة — مفيش فراغ ظاهر في السور.
+
 ## الخطوات
 1. `data/items.json`: نوع `fence` — footprint 1×1، `category: "fence"`، `terrain: land`، `buildable: false` (مش بيتشترى كأيتم عادي)، و`kind` في الحالة (wood / wall / wallz).
 2. `scripts/main.gd` `build_yard_walls`: تتحول من `_fence_cell`/`World.edges` لـ`World.add_object("fence", c, {"kind": kind, "dir": "u|v|corner|gate"})` على حلقة الحدود.
