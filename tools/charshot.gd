@@ -40,6 +40,11 @@ func _ready() -> void:
 			w2.queue_free()
 		main.walkers_mgr.walkers.clear()
 		await _wait(0.3)
+	if "--hidehouse" in args:
+		for a2 in main.assets.duplicate():
+			if String(a2.get("name","")) == "house" and a2.get("node") != null:
+				a2.node.queue_free()
+		await _wait(0.3)
 	var made := []
 	var list: Array = states if ids.size() == 1 else Array(ids)
 	for k in list.size():
@@ -49,7 +54,7 @@ func _ready() -> void:
 		if not a.setup(aid):
 			print("CHAR setup FAILED for ", aid)
 			break
-		a.position = World.cell_to_world(at + Vector2i(k * 2, 0))
+		a.position = World.cell_to_world(at + Vector2i((k % 3) * 2, (k / 3) * 2))
 		var cl: String = states[0] if states.size() > 0 else "idle"
 		if cl == "jump":
 			a.play_once("jump")
