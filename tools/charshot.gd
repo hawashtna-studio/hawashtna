@@ -30,6 +30,13 @@ func _ready() -> void:
 	if main.get("ui_root") != null:
 		main.ui_root.visible = false
 	var states := ["idle", "walk", "jump", "harvest"] if clip == "" else [clip]
+	if clip == "none":
+		states = []
+	if "--nowalk" in args and main.get("walkers_mgr") != null:
+		for w2 in main.walkers_mgr.walkers:
+			w2.queue_free()
+		main.walkers_mgr.walkers.clear()
+		await _wait(0.3)
 	var made := []
 	for k in states.size():
 		var a = ActorC.new()
