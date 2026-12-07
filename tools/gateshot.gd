@@ -9,6 +9,7 @@ func _ready() -> void:
 	var cam := Vector3(9.5, 0.0, 4.0)
 	var size := 4.0
 	var keep_hud := false
+	var hide_e := false
 	for i in range(args.size()):
 		if args[i] == "--gout" and i + 1 < args.size():
 			path = args[i + 1]
@@ -17,6 +18,8 @@ func _ready() -> void:
 			cam = Vector3(float(p[0]), 0.0, float(p[1]))
 		elif args[i] == "--size" and i + 1 < args.size():
 			size = float(args[i + 1])
+		elif args[i] == "--hidee":
+			hide_e = true
 		elif args[i] == "--hud":
 			keep_hud = true
 		elif args[i] == "--yaw" and i + 1 < args.size():
@@ -50,6 +53,11 @@ func _ready() -> void:
 		var d2: float = Vector2(o.origin.x - 9, o.origin.y - 4).length()
 		if d2 <= 2.5:
 			print("NEAR ", o.type, " origin=", o.origin, " size=", o.size)
+	if hide_e:
+		for a3 in main.assets:
+			if String(a3.get("name", "")).begins_with("e_") and a3.get("node", null) != null:
+				a3.node.visible = false
+		await _wait(0.2)
 	await _wait(0.4)
 	await _shot(path)
 	get_tree().quit()

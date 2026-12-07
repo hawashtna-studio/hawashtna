@@ -1028,7 +1028,7 @@ func add_asset(nm: String, origin: Vector2i, flip := false) -> Dictionary:
 	var koff := 0.0
 	if nm == "pen":
 		koff = PEN_ART_OFFSET
-	elif not nm.begins_with("f_") and not nm.begins_with("e_") and not nm.begins_with("nest"):
+	elif not nm.begins_with("f_") and not nm.begins_with("nest"):
 		var bot := _content_bottom(tex)
 		if bot > a.y:
 			koff = (bot - a.y) * (float(d[1]) * h / w) / CAM_UP_PER_UNIT
