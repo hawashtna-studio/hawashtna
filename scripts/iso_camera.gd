@@ -3,6 +3,13 @@ extends Node3D
 ## min/max zoom, recenter, smooth lerp. No rotation (yet).
 
 signal tapped(screen_pos: Vector2)
+## السحب المتواصل: main بيقولنا إن اللي تحت الصباع قابل للسحب (grab_armed)،
+## وإحنا بنبلّغه بالبداية والحركة والرفع. لو مش مسلّح، السحب بيفضل تحريك كاميرا زي الأول.
+signal drag_begin(screen_pos: Vector2)
+signal drag_to(screen_pos: Vector2)
+signal drag_end(screen_pos: Vector2)
+var grab_armed := false
+var grabbing := false
 
 const PITCH_DEG := 30.0
 const YAW_DEG := 45.0
@@ -121,6 +128,8 @@ func _on_touch(ev: InputEventScreenTouch) -> void:
 		_touches[ev.index] = ev.position
 		_start[ev.index] = [ev.position, Time.get_ticks_msec() / 1000.0 if not _movie() else _t]
 		_moved[ev.index] = 0.0
+		if _touches.size() == 1:
+			drag_begin.emit(ev.position)
 		if _touches.size() == 2:
 			_was_multi = true
 			_begin_pinch()
@@ -129,6 +138,15 @@ func _on_touch(ev: InputEventScreenTouch) -> void:
 			return
 		var st = _start[ev.index]
 		var now: float = Time.get_ticks_msec() / 1000.0 if not _movie() else _t
+		if grabbing:
+			grabbing = false
+			grab_armed = false
+			drag_end.emit(ev.position)
+			_touches.erase(ev.index)
+			_start.erase(ev.index)
+			_moved.erase(ev.index)
+			_was_multi = false
+			return
 		if _touches.size() == 1 and not _was_multi and _moved[ev.index] < TAP_MAX_MOVE and now - st[1] < TAP_MAX_TIME:
 			tapped.emit(ev.position)
 		_touches.erase(ev.index)
@@ -159,6 +177,13 @@ func _on_drag(ev: InputEventScreenDrag) -> void:
 	_touches[ev.index] = ev.position
 	_moved[ev.index] += ev.relative.length()
 	if _touches.size() == 1:
+		if grabbing:
+			drag_to.emit(ev.position)
+			return
+		if grab_armed and _moved[ev.index] >= TAP_MAX_MOVE:
+			grabbing = true
+			drag_to.emit(ev.position)
+			return
 		if _moved[ev.index] >= TAP_MAX_MOVE:
 			pan_by_pixels(ev.relative)
 	elif _touches.size() >= 2:

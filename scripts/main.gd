@@ -106,6 +106,9 @@ func _ready() -> void:
 	iso_camera.ignore_rect_provider = Callable(hud, "get_button_rect")
 	iso_camera.ui_hit_provider = Callable(hud, "ui_hit")
 	iso_camera.tapped.connect(on_tap)
+	iso_camera.drag_begin.connect(_on_drag_begin)
+	iso_camera.drag_to.connect(_on_drag_to)
+	iso_camera.drag_end.connect(_on_drag_end)
 	hud.on_buy(_on_buy)
 	_connect_world()
 	await _load_step()
@@ -169,6 +172,10 @@ func _ready() -> void:
 		var tth = preload("res://scripts/toucht.gd").new()
 		tth.main = self
 		add_child(tth)
+	elif "--dragt" in OS.get_cmdline_user_args():
+		var dth = preload("res://tools/drag_test.gd").new()
+		dth.main = self
+		add_child(dth)
 	elif "--wideshot" in OS.get_cmdline_user_args():
 		var ws = preload("res://scripts/wideshot.gd").new()
 		ws.main = self
@@ -1585,6 +1592,52 @@ func on_animal_tap(obj) -> void:
 			_float_text(obj.center(), Livestock.feed_text(obj), Color("#FFB3A0"))
 	else:
 		_float_text(obj.center(), UtilC.fmt_duration(Livestock.seconds_left(obj)), Color("#FFF1D0"))
+
+# ---- السحب المتواصل (بند ٣) ----
+# اللمسة الواحدة زي ما هي بالحرف. لو الصباع اتحرك وهو فوق أوبجكت قابل للسحب،
+# بنسحبه ونحطه في الخلية اللي تحت الصباع، وبنرفض لو الخلية مشغولة أو بره الحدود.
+var _drag_hit = null
+
+func _on_drag_begin(p: Vector2) -> void:
+	_drag_hit = null
+	iso_camera.grab_armed = false
+	if placing != "" or remove_mode:
+		return
+	var hit = _hit_asset(p)
+	if hit == null or int(hit.get("oid", -1)) < 0:
+		return
+	_drag_hit = hit
+	iso_camera.grab_armed = true
+
+func _on_drag_to(p: Vector2) -> void:
+	if _drag_hit == null:
+		return
+	var c: Vector2i = iso_camera.screen_to_cell(p)
+	var size: Vector2i = _drag_hit.size
+	var origin := c - Vector2i((size.x - 1) / 2, (size.y - 1) / 2)
+	var verdict: Dictionary = PlacementC.can_move(String(_drag_hit.get("type_id", "")), origin, size, int(_drag_hit.get("oid", -1)), World.objects)
+	cursor.show_cell(origin, size, bool(verdict.get("ok", false)))
+	# الأوبجكت نفسه بيمشي مع الصباع — مش مؤشر بس
+	var node = _drag_hit.get("node", null)
+	if node != null:
+		var cam3: Camera3D = iso_camera.cam
+		var ro := cam3.project_ray_origin(p)
+		var rn := cam3.project_ray_normal(p)
+		var gp = Plane(Vector3.UP, 0.0).intersects_ray(ro, rn)
+		if gp != null:
+			node.position = Vector3(gp.x, node.position.y, gp.z)
+
+func _on_drag_end(p: Vector2) -> void:
+	var hit = _drag_hit
+	_drag_hit = null
+	if hit == null:
+		return
+	# نرجّع السبرايت لمكانه الأصلي الأول، عشان لو الرفع اترفض ما يفضلش معلّق في الهوا
+	var node = hit.get("node", null)
+	if node != null:
+		node.position = footprint_center(Vector2i(hit.origin), Vector2i(hit.size))
+	_select(hit, false)
+	await _tap_move_selected(p)
 
 func on_tap(p: Vector2) -> void:
 	# المدخل بقى طبقتين: input/interaction.gd بيترجم اللمسة لنيّة، والدوال تحت بتنفّذ.
