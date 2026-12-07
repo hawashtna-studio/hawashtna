@@ -176,6 +176,10 @@ func _ready() -> void:
 		var dth = preload("res://tools/drag_test.gd").new()
 		dth.main = self
 		add_child(dth)
+	elif "--gateshot" in OS.get_cmdline_user_args():
+		var gsh = preload("res://tools/gateshot.gd").new()
+		gsh.main = self
+		add_child(gsh)
 	elif "--wideshot" in OS.get_cmdline_user_args():
 		var ws = preload("res://scripts/wideshot.gd").new()
 		ws.main = self
@@ -1160,7 +1164,11 @@ func build_edges() -> void:
 		var nm := ""
 		var flip := false
 		if e.gx or e.gz:
-			continue   # بوابة = فتحة في السور، والمسندين هما آخر قطعتين على جنب الطريق
+			# بوابة: قطعة سور كاملة بقفل خشب في النص، عشان السور يتقفل ويتقابل مع القطع على الناحيتين
+			var gnm := "e_wallz_gate" if kind == "wallz" else ("e_%s_gate" % kind if e.gx else "e_%s_v" % kind)
+			var ga := add_asset(gnm, c, e.gz)
+			ga["edge"] = true
+			continue
 		if kind == "wallz":
 			if e.x and e.z:
 				nm = "e_wallz_corner"
