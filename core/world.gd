@@ -14,7 +14,7 @@ const EconomyC := preload("res://core/economy.gd")
 
 const W := 20
 const H := 20
-const START_RECT := Rect2i(5, 5, 10, 10)
+const START_RECT := Rect2i(5, 5, 11, 10)
 enum T { GRASS, DIRT, SAND, WATER, LEGACY_BLOCK }   # LEGACY_BLOCK مؤقت أثناء الترحيل
 
 var terrain := PackedByteArray()
