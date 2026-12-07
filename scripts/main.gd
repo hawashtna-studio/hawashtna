@@ -184,6 +184,10 @@ func _ready() -> void:
 		var chs = preload("res://tools/charshot.gd").new()
 		chs.main = self
 		add_child(chs)
+	elif "--auditactor" in OS.get_cmdline_user_args():
+		var aau = preload("res://tools/audit_actor.gd").new()
+		aau.main = self
+		add_child(aau)
 	elif "--occprobe" in OS.get_cmdline_user_args():
 		var ocp = preload("res://tools/occ_probe.gd").new()
 		ocp.main = self

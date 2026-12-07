@@ -72,6 +72,18 @@ func _ready() -> void:
 			break
 	# نستنى شوية عشان الحركة تبان في منتصفها
 	await _wait(0.9)
+	for m3 in made:
+		var c3b: Camera3D = main.iso_camera.cam
+		var inv: Transform3D = c3b.global_transform.affine_inverse()
+		var az: float = (inv * m3[1].global_position).z
+		print("DEPTH actor ", m3[0], " z=", snappedf(az, 0.0001))
+		for a3 in main.assets:
+			var o3 = a3.get("origin", null)
+			if o3 == null:
+				continue
+			if absi(o3.x - at.x) <= 3 and absi(o3.y - at.y) <= 3 and a3.get("node") != null:
+				var sz: float = (inv * a3.node.global_position).z
+				print("DEPTH asset ", a3.get("name", "?"), " @", o3.x, ",", o3.y, " z=", snappedf(sz, 0.0001))
 	var c3: Camera3D = main.iso_camera.cam
 	for m in made:
 		var r: Rect2 = m[1].screen_rect(c3)

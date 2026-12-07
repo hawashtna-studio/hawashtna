@@ -1,6 +1,5 @@
 extends "res://scripts/demo.gd"
-## إعداد المرجع بتاع المدقق: main.tscn من غير args، level 1، كاميرا (10,0,10) حجم 11، 1280×576.
-## بيصوّر كادر فاضي، وبعدها بيحط أكتور على فريم 0 في كل خلية ويصوّرها.
+## إعداد المرجع: main.tscn من غير args، level 1، كاميرا (10,0,10) حجم 11، 1280×576.
 ## الاستخدام: HAW_FRESH=1 HAW_SAVE=/tmp/ao.json -- --auditactor /tmp/fz/aa
 
 const ActorC := preload("res://scripts/animated_actor.gd")
@@ -13,31 +12,28 @@ func _ready() -> void:
 	for i in range(args.size()):
 		if args[i] == "--auditactor" and i + 1 < args.size():
 			prefix = args[i + 1]
-	await _wait(1.2)
-	main.hud.visible = false
-	if main.get("ui_root") != null:
-		main.ui_root.visible = false
+	print("AUDIT start")
+	await _wait(1.0)
+	print("AUDIT main=", main != null)
 	if main.get("walkers_mgr") != null:
-		for w in main.walkers_mgr.walkers:
-			w.queue_free()
+		for w in main.walkers_mgr.walkers.duplicate():
+			if is_instance_valid(w):
+				w.queue_free()
 		main.walkers_mgr.walkers.clear()
-	for a in main.assets:
-		var act = a.get("actor", null)
-		if act != null and act.sprite != null:
-			act.sprite.stop()
-			act.sprite.frame = 0
+	print("AUDIT walkers cleared")
 	main.iso_camera.target_pos = Vector3(10.0, 0.0, 10.0)
 	main.iso_camera.target_size = 11.0
 	var n := 0
-	while n < 1200:
+	while n < 600:
 		await get_tree().process_frame
 		n += 1
 		var iso = main.iso_camera
 		if iso.position.distance_to(iso.target_pos) < 0.01 and absf(iso.cam.size - iso.target_size) < 0.01:
 			break
-	await _wait(0.5)
+	print("AUDIT cam frames=", n, " size=", main.iso_camera.cam.size)
+	await _wait(0.4)
 	await _shot(prefix + "_base.png")
-	print("AUDIT base ", prefix + "_base.png")
+	print("AUDIT base done")
 	for c in CELLS:
 		var a = ActorC.new()
 		main.add_child(a)
@@ -51,9 +47,9 @@ func _ready() -> void:
 			a.sprite.stop()
 			a.sprite.frame = 0
 		await _wait(0.15)
-		var p := "%s_%d_%d.png" % [prefix, c.x, c.y]
-		await _shot(p)
-		print("AUDIT cell ", c.x, ",", c.y, " ", p)
+		await _shot("%s_%d_%d.png" % [prefix, c.x, c.y])
+		print("AUDIT cell ", c.x, ",", c.y)
 		a.queue_free()
-		await _wait(0.15)
+		await _wait(0.2)
+	print("AUDIT end")
 	get_tree().quit()
