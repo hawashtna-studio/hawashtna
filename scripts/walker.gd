@@ -32,16 +32,34 @@ func setup(m, id: String, start: Vector2i) -> void:
 func _exit_tree() -> void:
 	_alive = false
 
-## قاعدة عامة: أي أكتور واقف جوه أرضية مبنى مايتّرسِمش خالص (زي Hay Day).
+## قاعدة عامة: أكتور واقف جوه أرضية مبنى و**أبعَد من المبنى نفسه** مايتّرسِمش.
+## لو أقرَب من المبنى (واقف قدامه) بيترسم عادي — ده ترتيب صح مش تسريب.
+func _building_node(o) -> Node3D:
+	var m = mgr.get_parent()
+	if m == null or m.get("assets") == null:
+		return null
+	for a in m.assets:
+		if String(a.get("name", "")) == String(o.type) and a.get("origin") == o.origin:
+			return a.get("node")
+	return null
+
 func _process(_d: float) -> void:
 	if actor == null:
 		return
 	var o := World.object_at(World.world_to_cell(global_position))
-	var inside := o != null and String(ItemDB.def(o.type).get("category", "")) == "building"
-	if actor.visible == inside:
-		actor.visible = not inside
+	var hide := false
+	if o != null and String(ItemDB.def(o.type).get("category", "")) == "building":
+		var bn := _building_node(o)
+		var cam := get_viewport().get_camera_3d()
+		if bn != null and cam != null:
+			var inv: Transform3D = cam.global_transform.affine_inverse()
+			var ad: float = (inv * global_position).z
+			var bd: float = (inv * bn.global_position).z
+			hide = ad < bd - 0.001      # أكتر سالبية = أبعَد عن الكاميرا
+	if actor.visible == hide:
+		actor.visible = not hide
 		if _sh != null:
-			_sh.visible = not inside
+			_sh.visible = not hide
 
 func _on_order(o: Dictionary) -> void:
 	if actor and String(o.get("customer", "")) == type_id:
