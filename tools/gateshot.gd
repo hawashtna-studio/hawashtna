@@ -19,6 +19,8 @@ func _ready() -> void:
 			size = float(args[i + 1])
 		elif args[i] == "--hud":
 			keep_hud = true
+		elif args[i] == "--yaw" and i + 1 < args.size():
+			main.iso_camera.rotation_degrees.y = float(args[i + 1])
 	await _wait(1.2)
 	main.hud.stats_on = false
 	if not keep_hud:
